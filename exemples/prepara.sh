@@ -4,7 +4,7 @@ set -Eeuo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 SERVIDORS=(web01 web02 bd01 bd02)
 printf 'LAB_UID=%s\n' "$(id -u)" >.env
-docker compose up -d --build --wait
+docker compose up -d --build --wait || { docker compose exec -T bd01 sh -c "systemctl --failed; journalctl -u ssh -n 20 --no-pager; systemctl cat ssh ssh.socket; ss -ltn"; exit 1; }
 control() { docker compose exec -T control bash -c "$1" </dev/null; }
 
 # La clau SSH i la contrasenya de Vault neixen al node de control i no en surten.

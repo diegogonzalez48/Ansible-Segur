@@ -4,7 +4,7 @@ set -Eeuo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../exemples"
 titol() { printf '\n########## %s\n' "$*"; }
 control() { docker compose exec -T control bash -c "$1" </dev/null; }
-[[ ${MANTE:-} ]] || trap 'docker compose down -v' EXIT
+[[ ${MANTE:-} ]] || trap 'docker compose ps -a; docker compose down -v' EXIT
 
 titol 'Laboratori'
 ./prepara.sh
