@@ -7,7 +7,7 @@
 - name: Recarrega nftables
   ansible.builtin.service:
     name: nftables
-    state: restarted
+    state: reloaded        # «restarted» esborraria les regles de tothom, també les de Docker
 
 - name: Carrega les regles d'auditoria
   ansible.builtin.command: augenrules --load
