@@ -1,0 +1,23 @@
+---
+# Arregla el que l'auditoria ha trobat de més. El que gestiona el rol ho arregla lloc.yml.
+- name: Treu el que sobra
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: El compte «suport» amb UID 0
+      ansible.builtin.lineinfile:          # «userdel» no vol: tots els processos de root són «seus»
+        path: "{{ item }}"
+        regexp: "^suport:"
+        state: absent
+      loop: [/etc/passwd, /etc/shadow]
+
+    - name: La tasca de cron desconeguda
+      ansible.builtin.file:
+        path: /etc/cron.d/actualitza
+        state: absent
+
+    - name: Les claus de root
+      ansible.builtin.file:
+        path: /root/.ssh/authorized_keys
+        state: absent

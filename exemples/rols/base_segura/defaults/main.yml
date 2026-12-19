@@ -1,0 +1,9 @@
+---
+# Valors per defecte. Es canvien a l'inventari, no aquí.
+base_segura_administradors: []        # [{nom: anna, clau: "ssh-ed25519 AAAA..."}]
+base_segura_ssh_usuaris: [ansible]    # qui pot entrar per SSH, a més dels administradors
+base_segura_ports: [22]               # ports TCP oberts
+base_segura_actualitza: false         # true: instal·la ara totes les actualitzacions
+base_segura_avis: |
+  Servidor d'empresa.lab. Accés només per a personal autoritzat.
+  L'activitat queda registrada.

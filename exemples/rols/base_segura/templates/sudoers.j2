@@ -1,0 +1,5 @@
+# Gestionat per Ansible (rol base_segura)
+Defaults use_pty
+{% for a in base_segura_administradors %}
+{{ a.nom }} ALL=(ALL) NOPASSWD: ALL
+{% endfor %}

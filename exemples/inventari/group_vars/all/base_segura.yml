@@ -1,0 +1,2 @@
+# Cada grup obre els seus ports: aquí, el que és igual per a tothom.
+base_segura_ports: "{{ [22] + (ports_del_grup | default([])) }}"

@@ -1,0 +1,5 @@
+---
+# No són opcions: diferències entre sistemes.
+base_segura_ssh_servei: "{{ 'ssh' if ansible_facts['os_family'] == 'Debian' else 'sshd' }}"
+# Dins d'un contenidor, el nucli és el de l'amfitrió: ni auditoria ni paràmetres del nucli.
+base_segura_te_nucli: "{{ ansible_facts['virtualization_type'] not in ['docker', 'container', 'podman', 'containerd'] }}"

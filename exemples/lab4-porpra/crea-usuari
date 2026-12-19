@@ -1,0 +1,4 @@
+#!/bin/sh
+# Programa de mentida: fa veure que crea un usuari i tarda una mica, com un client de base de dades de debò.
+case "$*" in *--clau-per-entrada*) read -r _clau ;; esac
+sleep 4

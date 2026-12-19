@@ -1,0 +1,31 @@
+---
+- name: Desplega l'aplicació
+  hosts: bd
+  become: true
+  gather_facts: false
+  vars_files: [vars/secrets.yml]          # xifrat amb Vault: el crea prepara.sh, no és al repositori
+  tasks:
+    - name: Crea l'usuari de la base de dades
+      ansible.builtin.command:
+        argv: [/usr/local/bin/crea-usuari, --usuari, intranet, --clau-per-entrada]
+        stdin: "{{ clau_bd }}"            # per l'entrada estàndard: no surt a la llista de processos
+      changed_when: true
+      no_log: true
+
+    - name: Escriu la configuració
+      ansible.builtin.template:
+        src: ../app.env.j2
+        dest: /etc/intranet.env
+        owner: root
+        mode: "0600"
+      diff: false
+      no_log: true
+
+    - name: Dona d'alta el personal
+      ansible.builtin.lineinfile:         # un mòdul, i no una ordre de consola: el nom és només text
+        path: /var/log/altes.txt
+        line: "Benvingut {{ item.nom }}"
+        create: true
+        mode: "0600"
+      loop: "{{ lookup('file', fitxer_altes) | community.general.from_csv }}"
+      loop_control: {label: "{{ item.usuari }}"}

@@ -1,0 +1,5 @@
+# Versions exactes: una col·lecció és codi que s'executa com a root als teus servidors.
+collections:
+  - {name: ansible.posix, version: 2.2.2}
+  - {name: community.general, version: 14.1.0}
+  - {name: ansible.windows, version: 3.9.2}

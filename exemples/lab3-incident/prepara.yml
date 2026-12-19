@@ -1,0 +1,38 @@
+---
+# Deixa el laboratori com si algú hagués entrat amb el compte de «joan». Tot és inofensiu.
+- name: Un compte compromès
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: El compte de joan
+      ansible.builtin.user: {name: joan, shell: /bin/bash}
+
+    - name: La carpeta de claus
+      ansible.builtin.file: {path: /home/joan/.ssh, state: directory, owner: joan, group: joan, mode: "0700"}
+
+    - name: La clau de l'atacant
+      ansible.builtin.copy:
+        src: /tmp/atacant.pub
+        dest: /home/joan/.ssh/authorized_keys
+        owner: joan
+        group: joan
+        mode: "0600"
+
+    - name: Permís de sudo
+      ansible.builtin.copy: {dest: /etc/sudoers.d/joan, content: "joan ALL=(ALL) NOPASSWD: ALL\n", mode: "0440"}
+
+    - name: I pot entrar per SSH
+      ansible.builtin.copy: {dest: /etc/ssh/sshd_config.d/00-aa-joan.conf, content: "AllowUsers joan ansible\n", mode: "0600"}
+      notify: Recarrega SSH
+
+    - name: La persistència, una tasca de cron
+      ansible.builtin.copy: {dest: /var/tmp/.actualitza, content: "#!/bin/sh\n# aquí hi aniria el programa de l'atacant\n", owner: joan, mode: "0755"}
+
+    - name: Que s'executa cada cinc minuts
+      ansible.builtin.copy: {dest: /etc/cron.d/joan, content: "*/5 * * * * joan /var/tmp/.actualitza\n", mode: "0600"}
+  handlers:
+    - name: Recarrega SSH
+      ansible.builtin.systemd_service:
+        name: sshd            # a Ubuntu és un àlies de «ssh»
+        state: reloaded

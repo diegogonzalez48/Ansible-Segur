@@ -1,0 +1,14 @@
+---
+- name: Recarrega SSH
+  ansible.builtin.service:
+    name: "{{ base_segura_ssh_servei }}"
+    state: reloaded
+
+- name: Recarrega nftables
+  ansible.builtin.service:
+    name: nftables
+    state: restarted
+
+- name: Carrega les regles d'auditoria
+  ansible.builtin.command: augenrules --load
+  changed_when: true

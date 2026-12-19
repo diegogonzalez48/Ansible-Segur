@@ -1,0 +1,31 @@
+---
+- name: Paràmetres del nucli
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/90-base-segura.conf
+  loop: "{{ base_segura_sysctl | dict2items }}"
+  vars:
+    base_segura_sysctl:
+      kernel.dmesg_restrict: 1
+      kernel.kptr_restrict: 2
+      net.ipv4.conf.all.accept_redirects: 0
+      net.ipv4.conf.all.send_redirects: 0
+      net.ipv4.conf.all.log_martians: 1
+      net.ipv4.tcp_syncookies: 1
+
+- name: Instal·la l'auditoria
+  ansible.builtin.package:
+    name: "{{ 'auditd' if ansible_facts['os_family'] == 'Debian' else 'audit' }}"
+
+- name: Què s'audita
+  ansible.builtin.copy:
+    dest: /etc/audit/rules.d/50-base-segura.rules
+    content: |
+      -w /etc/passwd -p wa -k comptes
+      -w /etc/shadow -p wa -k comptes
+      -w /etc/sudoers -p wa -k sudo
+      -w /etc/sudoers.d -p wa -k sudo
+      -w /etc/ssh -p wa -k ssh
+    mode: "0600"
+  notify: Carrega les regles d'auditoria

@@ -1,0 +1,19 @@
+# Un rol és una carpeta amb un ordre conegut
+$ find rols/base_segura -type f | sort
+? defaults/main.yml
+? handlers/main.yml
+# Tot el lloc, en deu línies
+$ cat lloc.yml
+? base_segura
+# Què faria a web01? La llista de tasques
+$ ansible-playbook lloc.yml -l web01 --list-tasks --tags ssh
+? Configura SSH
+# Els quatre servidors, amb el mateix rol
+$ ansible-playbook lloc.yml | tail -n 6
+? failed=0
+! failed=1
+# La prova de foc: la segona vegada no ha de canviar res
+$ ansible-playbook lloc.yml | tail -n 6
+? changed=0
+! changed=1
+! changed=2

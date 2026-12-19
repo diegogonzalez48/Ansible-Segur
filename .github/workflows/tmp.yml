@@ -4,17 +4,7 @@ permissions: {contents: read}
 jobs:
   t:
     runs-on: ubuntu-26.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: |
-          docker version --format '{{.Server.Version}}'; docker compose version
-          cd exemples/servidors; docker build -q -t u -f ubuntu.Dockerfile . ; docker build -q -t a -f alma.Dockerfile .
-          prova() { n=$1; shift; for i in u a; do docker rm -f xx >/dev/null 2>&1; docker run -d --name xx --tmpfs /run --tmpfs /run/lock --tmpfs /tmp "$@" $i >/dev/null || continue; sleep 6; echo "== $n $i: $(docker exec xx systemctl is-system-running 2>&1 | tail -1) | fallen: $(docker exec xx systemctl --failed --no-legend 2>&1 | tr '\n' ' ' | cut -c1-200) | ssh: $(docker exec xx sh -c 'systemctl is-active ssh sshd' 2>&1 | tr '\n' ' ')"; docker logs xx 2>&1 | tail -2; docker exec xx sh -c 'nft add table inet t; nft list tables' 2>&1 | tail -1; done; }
-          prova cap
-          prova wcg --security-opt writable-cgroups=true
-          prova wcgnet --security-opt writable-cgroups=true --cap-add NET_ADMIN
-          prova sysadmin --cap-add SYS_ADMIN --cap-add NET_ADMIN --security-opt apparmor=unconfined --cgroupns=private
-          prova sysadminwcg --cap-add SYS_ADMIN --cap-add NET_ADMIN --security-opt apparmor=unconfined --security-opt writable-cgroups=true
-          prova privileged --privileged
-          docker image ls
+      - run: proves/prova-labs.sh

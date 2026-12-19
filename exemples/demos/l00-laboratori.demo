@@ -1,0 +1,14 @@
+# Un node de control i quatre servidors. Quina versió tenim?
+$ ansible --version | head -n 1
+? core 2.22
+# Els servidors responen?
+$ ansible all -m ping
+? "ping": "pong"
+! UNREACHABLE
+# Una sola ordre, quatre respostes. Dos sistemes diferents
+$ ansible all -m command -a "uptime -p"
+? web01
+? bd02
+$ ansible all -m setup -a "filter=ansible_distribution*" | grep -E "SUCCESS|distribution\"|distribution_version"
+? AlmaLinux
+? 26.04

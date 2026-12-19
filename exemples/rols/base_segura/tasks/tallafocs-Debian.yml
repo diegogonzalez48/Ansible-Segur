@@ -1,0 +1,20 @@
+---
+- name: Instal·la nftables
+  ansible.builtin.apt:
+    name: nftables
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Escriu les regles
+  ansible.builtin.template:
+    src: nftables.conf.j2
+    dest: /etc/nftables.conf
+    mode: "0600"
+    validate: nft -c -f %s
+  notify: Recarrega nftables
+
+- name: Activa el tallafocs
+  ansible.builtin.service:
+    name: nftables
+    state: started
+    enabled: true

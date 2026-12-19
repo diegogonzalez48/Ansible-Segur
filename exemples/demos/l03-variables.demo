@@ -1,0 +1,19 @@
+= [web01] rm -rf /srv/dades /srv/copies
+= [web02] rm -rf /srv/dades /srv/copies
+= [bd01] rm -rf /srv/dades /srv/copies /srv/bd
+= [bd02] rm -rf /srv/dades /srv/copies /srv/bd
+# El mateix paquet té un nom diferent a cada família
+$ sed -n '5,16p' playbooks/l03-variables.yml
+? nmap-ncat
+# Un sol playbook per als quatre servidors
+$ ansible-playbook playbooks/l03-variables.yml
+? web02: AlmaLinux 10
+? web01: Ubuntu 26.04
+? skipping: [web01]
+? failed=0
+# La línia de comandes guanya a l'inventari
+$ ansible web01 -m debug -a "var=web_port"
+? 8080
+$ ansible web01 -m debug -a "var=web_port" -e web_port=9090
+? 9090
+! 8080

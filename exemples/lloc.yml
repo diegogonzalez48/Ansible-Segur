@@ -1,0 +1,10 @@
+---
+# Com han d'estar TOTS els servidors d'empresa.lab.
+- name: Base segura
+  hosts: all
+  become: true
+  roles:
+    - base_segura
+
+- name: Intranet
+  ansible.builtin.import_playbook: playbooks/l04-plantilles.yml

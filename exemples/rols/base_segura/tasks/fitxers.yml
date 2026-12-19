@@ -1,0 +1,22 @@
+---
+- name: Permisos dels fitxers sensibles
+  ansible.builtin.file:
+    path: "{{ item.cami }}"
+    owner: root
+    group: root
+    mode: "{{ item.mode }}"
+  loop:
+    - {cami: /etc/crontab, mode: "0600"}
+    - {cami: /etc/cron.d, mode: "0700"}
+    - {cami: /etc/cron.daily, mode: "0700"}
+    - {cami: /etc/cron.hourly, mode: "0700"}
+    - {cami: /etc/sudoers.d, mode: "0750"}
+  loop_control: {label: "{{ item.cami }}"}
+
+- name: Cap contrasenya buida
+  ansible.builtin.command:
+    argv: [awk, "-F:", '$2 == "" {print $1}', /etc/shadow]
+  register: base_segura_buides
+  changed_when: false
+  failed_when: base_segura_buides.stdout | length > 0
+  check_mode: false
