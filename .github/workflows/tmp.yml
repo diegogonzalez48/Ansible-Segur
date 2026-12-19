@@ -1,41 +1,13 @@
 name: tmp
 on: {push: {branches: [proves]}}
-permissions: {contents: read}
+permissions: {contents: write}
 jobs:
-  labs:
+  grava:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: proves/prova-labs.sh
-  molecule:
-    runs-on: ubuntu-26.04
-    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: |
-          sudo apt-get install -y -q python3-venv >/dev/null; python3 -m venv ~/m; . ~/m/bin/activate
-          pip install -q ansible-core==2.22.1 molecule==26.12.0 requests
-          ansible-galaxy collection install ansible.posix:2.2.2 community.general:14.1.0 community.docker:5.4.1 | tail -n 3
-          cd exemples/rols/base_segura && echo 'INICI' && molecule test
-  windows:
-    runs-on: windows-2025
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - shell: pwsh
-        run: |
-          Write-Host INICI
-          wsl --version; wsl --list
-          wsl --set-default-version 1
-          wsl --install Ubuntu-24.04 --no-launch --web-download
-          wsl --list -v
-          $env:WSL_UTF8 = 1
-          function W([string]$o) { $o = $o -replace "`r", ''; wsl -d Ubuntu-24.04 -u root -- bash -c $o; if ($LASTEXITCODE) { throw "WSL: $LASTEXITCODE" } }
-          W 'apt-get update -qq; apt-get install -y -qq pipx openssh-client >/dev/null 2>&1; pipx install -q uv==0.11.32 >/dev/null 2>&1; export PATH=$PATH:~/.local/bin; uv venv -q --python 3.14 /opt/a && uv pip install -q --python /opt/a/bin/python ansible-core==2.22.1 && /opt/a/bin/ansible --version | head -n 1'
-          W '/opt/a/bin/ansible-galaxy collection install ansible.windows:3.9.2 | tail -n 1; mkdir -p ~/.claus; ssh-keygen -q -t ed25519 -N "" -f ~/.claus/id_ansible'
-          $clau = (wsl -d Ubuntu-24.04 -u root -- cat /root/.claus/id_ansible.pub).Trim()
-          ./exemples/windows/prepara-ssh.ps1 -ClauPublica $clau
-          $amfitrio = (Get-Content "$env:ProgramData\ssh\ssh_host_ed25519_key.pub").Trim()
-          W "echo 'localhost $amfitrio' > ~/.claus/known_hosts; mkdir -p /w; cp -r /mnt/d/a/Ansible-Segur/Ansible-Segur/exemples/windows /w/; printf 'windows:\n  hosts:\n    dc01: {ansible_host: localhost}\n  vars: {ansible_connection: ssh, ansible_shell_type: powershell, ansible_user: $env:USERNAME, ansible_ssh_private_key_file: ~/.claus/id_ansible, ansible_ssh_common_args: \"-o UserKnownHostsFile=~/.claus/known_hosts\"}\n' > /w/inv.yml"
-          W 'cd /w; export PATH=/opt/a/bin:$PATH ANSIBLE_CALLBACK_RESULT_FORMAT=yaml; ansible -i inv.yml windows -m ansible.windows.win_ping && for i in 1 2; do ansible-playbook -i inv.yml windows/windows.yml | tee /tmp/$i.txt; done; grep -E "changed=0 .*failed=0" /tmp/2.txt'
+          cd exemples && ./prepara.sh && python3 demos/demo.py --grava /tmp/demos; cd ..
+          git config user.name "Diego González"; git config user.email "diegogonzalez48@users.noreply.github.com"
+          git checkout -q --orphan gravacions; git rm -rfq .; git clean -fdxq || sudo git clean -fdxq; cp /tmp/demos/* .; git add -A; git commit -qm Gravacions; git push -qf origin gravacions
