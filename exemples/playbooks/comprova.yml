@@ -22,13 +22,13 @@
 - name: Des de fora
   hosts: all
   gather_facts: false
-  connection: local
   become: false
   tasks:
     - name: SSH no ha d'oferir contrasenya
       ansible.builtin.command: >-
         ssh -F none -o BatchMode=no -o NumberOfPasswordPrompts=0 -o PubkeyAuthentication=no
         -o UserKnownHostsFile=~/.claus/known_hosts ansible@{{ inventory_hostname }} true
+      delegate_to: localhost
       register: sense_clau
       changed_when: false
       failed_when: "'password' in sense_clau.stderr.split('Permission denied')[-1] or sense_clau.rc == 0"
@@ -39,6 +39,7 @@
         port: "{{ item }}"
         state: started
         timeout: 2
+      delegate_to: localhost
       register: resposta_port
       failed_when: (resposta_port is failed) != (item == 9999)
       loop: "{{ [22, 9999] + ([web_port] if 'web' in group_names else []) }}"

@@ -9,7 +9,7 @@ COPY requirements.txt requirements.yml /opt/
 # Cada paquet de Python ha de coincidir amb l'empremta escrita a requirements.txt.
 RUN python3 -m venv /opt/ansible && /opt/ansible/bin/pip install -q --no-cache-dir --require-hashes -r /opt/requirements.txt \
     && /opt/ansible/bin/ansible-galaxy collection install -r /opt/requirements.yml -p /opt/colleccions
-ENV PATH=/opt/ansible/bin:/usr/local/bin:/usr/bin:/bin ANSIBLE_CONFIG=/curs/ansible.cfg LC_ALL=C.UTF-8
+ENV PATH=/opt/ansible/bin:/usr/local/bin:/usr/bin:/bin ANSIBLE_CONFIG=/curs/ansible.cfg LC_ALL=C.UTF-8 PYTHONWARNINGS=ignore::UserWarning
 RUN install -d -o alumne -g alumne -m 700 /home/alumne/.claus
 USER alumne
 WORKDIR /curs
