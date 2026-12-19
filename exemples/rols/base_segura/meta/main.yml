@@ -1,5 +1,7 @@
 ---
 galaxy_info:
+  namespace: empresa
+  role_name: base_segura
   author: Diego González
   description: Base segura per a Ubuntu 26.04 i AlmaLinux 10
   license: CC-BY-NC-SA-4.0

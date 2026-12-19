@@ -30,6 +30,12 @@ jobs:
           wsl --set-default-version 1
           wsl --install Ubuntu-24.04 --no-launch --web-download
           wsl --list -v
-          ubuntu2404.exe install --root
-          wsl -d Ubuntu-24.04 -u root -- uname -a
-          wsl -d Ubuntu-24.04 -u root -- bash -c "curl -LsSf https://astral.sh/uv/0.11.32/install.sh | sh; ~/.local/bin/uv venv -q --python 3.14 /opt/a && ~/.local/bin/uv pip install -q --python /opt/a/bin/python ansible-core==2.22.1 && /opt/a/bin/ansible --version | head -1"
+          $env:WSL_UTF8 = 1
+          function W([string]$o) { $o = $o -replace "`r", ''; wsl -d Ubuntu-24.04 -u root -- bash -c $o; if ($LASTEXITCODE) { throw "WSL: $LASTEXITCODE" } }
+          W 'apt-get update -qq; apt-get install -y -qq pipx openssh-client >/dev/null 2>&1; pipx install -q uv==0.11.32 >/dev/null 2>&1; export PATH=$PATH:~/.local/bin; uv venv -q --python 3.14 /opt/a && uv pip install -q --python /opt/a/bin/python ansible-core==2.22.1 && /opt/a/bin/ansible --version | head -n 1'
+          W '/opt/a/bin/ansible-galaxy collection install ansible.windows:3.9.2 | tail -n 1; mkdir -p ~/.claus; ssh-keygen -q -t ed25519 -N "" -f ~/.claus/id_ansible'
+          $clau = (wsl -d Ubuntu-24.04 -u root -- cat /root/.claus/id_ansible.pub).Trim()
+          ./exemples/windows/prepara-ssh.ps1 -ClauPublica $clau
+          $amfitrio = (Get-Content "$env:ProgramData\ssh\ssh_host_ed25519_key.pub").Trim()
+          W "echo 'localhost $amfitrio' > ~/.claus/known_hosts; mkdir -p /w; cp -r /mnt/d/a/Ansible-Segur/Ansible-Segur/exemples/windows /w/; printf 'windows:\n  hosts:\n    dc01: {ansible_host: localhost}\n  vars: {ansible_connection: ssh, ansible_shell_type: powershell, ansible_user: $env:USERNAME, ansible_ssh_private_key_file: ~/.claus/id_ansible, ansible_ssh_common_args: \"-o UserKnownHostsFile=~/.claus/known_hosts\"}\n' > /w/inv.yml"
+          W 'cd /w; export PATH=/opt/a/bin:$PATH ANSIBLE_CALLBACK_RESULT_FORMAT=yaml; ansible -i inv.yml windows -m ansible.windows.win_ping && for i in 1 2; do ansible-playbook -i inv.yml windows/windows.yml | tee /tmp/$i.txt; done; grep -E "changed=0 .*failed=0" /tmp/2.txt'

@@ -4,8 +4,6 @@
 $ lab2-deriva/revisio.sh; echo "codi $?"
 ? 4 servidors: 4 bé, 0 amb troballes
 ? codi 0
-$ cat "$(ls -d informes/2* | tail -n 1)/informe.md"
-? DEBUG
 # Algú entra a mà i fa «un canviet» a cada servidor
 = [web01] sed -i 's/^PermitRootLogin no/PermitRootLogin yes/' /etc/ssh/sshd_config.d/00-base-segura.conf; systemctl reload ssh
 = [web02] firewall-cmd -q --permanent --zone=public --add-service=ssh; firewall-cmd -q --reload; useradd -o -u 0 -g 0 -M suport
