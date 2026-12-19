@@ -1,0 +1,30 @@
+# La mateixa contrasenya, escrita amb dues tasques: una de descuidada i una de protegida
+alumne@control:$ ansible-playbook playbooks/l09-registres.yml
+
+PLAY [Què queda escrit] ****
+
+TASK [Sense protegir] ****
+--- before
++++ after: /root/app-malament.env
+@@ -0,0 +1 @@
++CLAU=demo-No-Es-De-Cap-Servidor
+
+changed: [bd01]
+
+TASK [Protegida] ****
+changed: [bd01]
+
+PLAY RECAP ****
+bd01                       : ok=2    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+# Però compte amb -vvv: la protegida amaga el contingut
+alumne@control:$ ansible-playbook playbooks/l09-registres.yml -vvv | grep -A3 'TASK \[Protegida\]' -m1; ansible-playbook playbooks/l09-registres.yml -vvv | grep -c censored
+TASK [Protegida] ****
+task path: /curs/playbooks/l09-registres.yml:17
+<bd01> ESTABLISH SSH CONNECTION FOR USER: ansible
+<bd01> SSH: EXEC ssh -o ControlMaster=auto -o ControlPersist=60s -o 'UserKnownHostsFile=~/.claus/known_hosts' -o StrictHostKeyChecking=yes -o 'IdentityFile="/home/alumne/.claus/id_ansible"' -o KbdInteractiveAuthentication=no -o PreferredAuthentications=gssapi-with-mic,gssapi-keyex,hostbased,publickey -o PasswordAuthentication=no -o 'User="ansible"' -o ConnectTimeout=10 -o 'ControlPath="/home/alumne/.ansible/cp/f4b322973b"' -o NumberOfPasswordPrompts=1 bd01 '/bin/sh -c '"'"'echo ~ansible'"'"''
+1
+
+# I al servidor, qui ho pot llegir?
+root@bd01:$ ls -l /root/app-be.env
+-rw------- 1 root root 32 Dec 19 21:25 /root/app-be.env

@@ -1,0 +1,100 @@
+# Una plantilla és un fitxer amb forats
+alumne@control:$ cat plantilles/intranet.conf.j2
+# {{ ansible_managed | default('Fitxer gestionat per Ansible: no el canviïs a mà') }}
+server {
+    listen {{ web_port }};
+    server_tokens off;
+    root /srv/intranet;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Content-Security-Policy "default-src 'self'" always;
+}
+
+# El handler només s'executa si la configuració canvia
+alumne@control:$ ansible-playbook playbooks/l04-plantilles.yml
+
+PLAY [Intranet] ****
+
+TASK [Gathering Facts] ****
+ok: [web01]
+ok: [web02]
+
+TASK [Instal·la nginx] ****
+ok: [web02]
+ok: [web01]
+
+TASK [Crea la carpeta del web] ****
+changed: [web01]
+changed: [web02]
+
+TASK [Escriu la pàgina] ****
+changed: [web01]
+changed: [web02]
+
+TASK [Configura el lloc] ****
+changed: [web01]
+changed: [web02]
+
+TASK [Engega nginx] ****
+ok: [web01]
+ok: [web02]
+
+RUNNING HANDLER [Recarrega nginx] ****
+changed: [web01]
+changed: [web02]
+
+PLAY RECAP ****
+web01                      : ok=7    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+web02                      : ok=7    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+alumne@control:$ python3 -c "import urllib.request as u; print(u.urlopen('http://web01:8080').read().decode())"
+<!doctype html>
+<title>Intranet d'empresa.lab</title>
+<h1>Intranet d'empresa.lab</h1>
+<p>Servit per web01</p>
+
+# Què passaria si canviés el port? Mirar sense tocar
+alumne@control:$ ansible-playbook playbooks/l04-plantilles.yml -l web01 --check --diff -e web_port=8081
+
+PLAY [Intranet] ****
+
+TASK [Gathering Facts] ****
+ok: [web01]
+
+TASK [Instal·la nginx] ****
+ok: [web01]
+
+TASK [Crea la carpeta del web] ****
+ok: [web01]
+
+TASK [Escriu la pàgina] ****
+ok: [web01]
+
+TASK [Configura el lloc] ****
+--- before: /etc/nginx/conf.d/intranet.conf
++++ after: /home/alumne/.ansible/tmp/ansible-local-493o3ksnvwy/tmpdjinrcw8/intranet.conf.j2
+@@ -1,6 +1,6 @@
+ # Ansible managed
+ server {
+-    listen 8080;
++    listen 8081;
+     server_tokens off;
+     root /srv/intranet;
+     add_header X-Content-Type-Options nosniff always;
+
+changed: [web01]
+
+TASK [Engega nginx] ****
+ok: [web01]
+
+RUNNING HANDLER [Recarrega nginx] ****
+changed: [web01]
+
+PLAY RECAP ****
+web01                      : ok=7    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+root@web01:$ grep listen /etc/nginx/conf.d/intranet.conf
+    listen 8080;
+
+# Sense canvis no hi ha handler
+alumne@control:$ ansible-playbook playbooks/l04-plantilles.yml | tail -n 4
+PLAY RECAP ****
+web01                      : ok=6    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+web02                      : ok=6    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0

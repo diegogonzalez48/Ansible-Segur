@@ -1,0 +1,78 @@
+# El mateix paquet té un nom diferent a cada família
+alumne@control:$ sed -n '5,16p' playbooks/l03-variables.yml
+  vars:
+    eines_comunes: [curl, rsync]
+    eines:
+      Debian: [ncat]
+      RedHat: [nmap-ncat]
+    carpetes:
+      - {cami: /srv/dades, mode: "0750"}
+      - {cami: /srv/copies, mode: "0700"}
+  tasks:
+    - name: Digues quin sistema és
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}"
+
+# Un sol playbook per als quatre servidors
+alumne@control:$ ansible-playbook playbooks/l03-variables.yml
+
+PLAY [Carpetes i eines segons el sistema] ****
+
+TASK [Gathering Facts] ****
+ok: [web01]
+ok: [bd01]
+ok: [web02]
+ok: [bd02]
+
+TASK [Digues quin sistema és] ****
+ok: [web01] => 
+    msg: 'web01: Ubuntu 26.04'
+ok: [web02] => 
+    msg: 'web02: AlmaLinux 10.3'
+ok: [bd01] => 
+    msg: 'bd01: Ubuntu 26.04'
+ok: [bd02] => 
+    msg: 'bd02: AlmaLinux 10.3'
+
+TASK [Instal·la les eines de cada família] ****
+[ERROR]: Task failed: Module failed: No package matching 'curl' is available
+Origin: /curs/playbooks/l03-variables.yml:18:7
+
+16         msg: "{{ inventory_hostname }}: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version...
+17
+18     - name: Instal·la les eines de cada família
+         ^ column 7
+
+fatal: [bd01]: FAILED! => 
+    changed: false
+    msg: No package matching 'curl' is available
+changed: [web02]
+changed: [bd02]
+changed: [web01]
+
+TASK [Crea les carpetes] ****
+changed: [web01] => (item=/srv/dades)
+changed: [bd02] => (item=/srv/dades)
+changed: [web02] => (item=/srv/dades)
+changed: [web01] => (item=/srv/copies)
+changed: [bd02] => (item=/srv/copies)
+changed: [web02] => (item=/srv/copies)
+
+TASK [Només als servidors de bases de dades] ****
+skipping: [web01]
+skipping: [web02]
+changed: [bd02]
+
+PLAY RECAP ****
+bd01                       : ok=2    changed=0    unreachable=0    failed=1    skipped=0    rescued=0    ignored=0
+bd02                       : ok=5    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+web01                      : ok=4    changed=2    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+web02                      : ok=4    changed=2    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+
+# La línia de comandes guanya a l'inventari
+alumne@control:$ ansible web01 -m debug -a "var=web_port"
+web01 | SUCCESS => 
+    web_port: 8080
+alumne@control:$ ansible web01 -m debug -a "var=web_port" -e web_port=9090
+web01 | SUCCESS => 
+    web_port: '9090'

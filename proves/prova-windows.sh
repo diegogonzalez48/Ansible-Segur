@@ -2,7 +2,8 @@
 # prova-windows.sh prepara|executa USUARI — la part de Linux de la prova de Windows, dins de WSL. La crida prova-windows.ps1.
 set -Eeuo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../exemples"
-export PATH=/opt/a/bin:$PATH:$HOME/.local/bin ANSIBLE_CALLBACK_RESULT_FORMAT=yaml ANSIBLE_CONFIG=/dev/null
+export PATH=/opt/a/bin:$PATH:$HOME/.local/bin ANSIBLE_CALLBACK_RESULT_FORMAT=yaml ANSIBLE_CONFIG=/tmp/buit.cfg
+: >"$ANSIBLE_CONFIG"          # sense l'ansible.cfg del laboratori, que és per als contenidors
 case $1 in
   prepara)
     apt-get update -qq

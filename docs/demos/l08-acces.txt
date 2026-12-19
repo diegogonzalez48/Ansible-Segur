@@ -1,0 +1,79 @@
+# Fem veure que un altre equip respon amb el nom de web01. Ansible hi enviaria els secrets?
+alumne@control:$ ansible web01 -m ping
+[ERROR]: Task failed: Failed to connect to the host via ssh: @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+IT IS POSSIBLE THAT SOMEONE IS DOING SOMETHING NASTY!
+Someone could be eavesdropping on you right now (man-in-the-middle attack)!
+It is also possible that a host key has just been changed.
+The fingerprint for the ED25519 key sent by the remote host is
+SHA256:/ZU66v+Cs1p2k3nXDoTvqjK36N1zsyZHXda1tFRBedw.
+Please contact your system administrator.
+Add correct host key in /home/alumne/.claus/known_hosts to get rid of this message.
+Offending ED25519 key in /home/alumne/.claus/known_hosts:4
+  remove with:
+  ssh-keygen -f '/home/alumne/.claus/known_hosts' -R 'web01'
+Host key for web01 has changed and you have requested strict checking.
+Host key verification failed.
+
+Task failed.
+Origin: <adhoc 'ping' task>
+
+{'action': 'ping', 'args': {}, 'timeout': 0, 'async_val': 0, 'poll': 15}
+
+<<< caused by >>>
+
+Failed to connect to the host via ssh: @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+IT IS POSSIBLE THAT SOMEONE IS DOING SOMETHING NASTY!
+Someone could be eavesdropping on you right now (man-in-the-middle attack)!
+It is also possible that a host key has just been changed.
+The fingerprint for the ED25519 key sent by the remote host is
+SHA256:/ZU66v+Cs1p2k3nXDoTvqjK36N1zsyZHXda1tFRBedw.
+Please contact your system administrator.
+Add correct host key in /home/alumne/.claus/known_hosts to get rid of this message.
+Offending ED25519 key in /home/alumne/.claus/known_hosts:4
+  remove with:
+  ssh-keygen -f '/home/alumne/.claus/known_hosts' -R 'web01'
+Host key for web01 has changed and you have requested strict checking.
+Host key verification failed.
+
+web01 | UNREACHABLE! => 
+    changed: false
+    msg: |-
+        Task failed: Failed to connect to the host via ssh: @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+        @    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @
+        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+        IT IS POSSIBLE THAT SOMEONE IS DOING SOMETHING NASTY!
+        Someone could be eavesdropping on you right now (man-in-the-middle attack)!
+        It is also possible that a host key has just been changed.
+        The fingerprint for the ED25519 key sent by the remote host is
+        SHA256:/ZU66v+Cs1p2k3nXDoTvqjK36N1zsyZHXda1tFRBedw.
+        Please contact your system administrator.
+        Add correct host key in /home/alumne/.claus/known_hosts to get rid of this message.
+        Offending ED25519 key in /home/alumne/.claus/known_hosts:4
+          remove with:
+          ssh-keygen -f '/home/alumne/.claus/known_hosts' -R 'web01'
+        Host key for web01 has changed and you have requested strict checking.
+        Host key verification failed.
+    unreachable: true
+
+# Qui pot entrar per SSH? Ho diu sshd, no el fitxer
+root@web01:$ sshd -T | grep -Ei '^(permitrootlogin|passwordauthentication|allowusers|maxauthtries)'
+maxauthtries 3
+permitrootlogin no
+passwordauthentication no
+allowusers ansible
+
+# El compte d'Ansible pot fer-ho tot sense contrasenya: qui tingui la seva clau, també
+alumne@control:$ ansible web01 -m command -a "sudo -l -U ansible" -b | tail -n 2
+User ansible may run the following commands on web01:
+    (ALL) NOPASSWD: ALL
+
+# Per a una tasca petita, un compte petit: només pot reiniciar nginx
+root@web01:$ useradd -m operador && echo 'operador ALL=(root) NOPASSWD: /usr/bin/systemctl restart nginx' > /etc/sudoers.d/20-operador && visudo -cf /etc/sudoers.d/20-operador
+/etc/sudoers.d/20-operador: parsed OK
+root@web01:$ runuser -u operador -- sudo -n systemctl restart nginx && echo reiniciat; runuser -u operador -- sudo -n cat /etc/shadow
+reiniciat
+sudo: a password is required

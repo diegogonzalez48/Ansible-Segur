@@ -1,0 +1,50 @@
+# Tot és com diu lloc.yml?
+alumne@control:$ lab2-deriva/revisio.sh; echo "codi $?"
+4 servidors: 4 bé, 0 amb troballes (0), 0 no responen
+Informe complet: informes/2026-12-19_212531/informe.md
+codi 0
+
+# Algú entra a mà i fa «un canviet» a cada servidor
+alumne@control:$ lab2-deriva/revisio.sh; echo "codi $?"
+4 servidors: 0 bé, 4 amb troballes (8), 0 no responen
+Informe complet: informes/2026-12-19_212550/informe.md
+codi 1
+alumne@control:$ cat "$(ls -d informes/2* | tail -n 1)/informe.md"
+# Revisió del 2026-12-19_212550
+
+## bd01: 1 troballes
+
+- Hi és de més: Cron de més: /etc/cron.d/actualitza
+
+## bd02: 2 troballes
+
+- Ha canviat: base_segura : Permisos dels fitxers sensibles
+- Hi és de més: Root té claus a authorized_keys
+
+## web01: 2 troballes
+
+- Ha canviat: base_segura : Configura SSH
+- Ha canviat: base_segura : Recarrega SSH
+
+## web02: 3 troballes
+
+- Ha canviat: base_segura : Treu els serveis que venen oberts i no calen
+- Ha canviat: base_segura : Activa el tallafocs
+- Hi és de més: Comptes de més: suport
+
+# Una ordre ho torna a posar a lloc; una altra treu el que sobra
+alumne@control:$ ansible-playbook lloc.yml | tail -n 6; ansible-playbook lab2-deriva/neteja.yml | tail -n 6
+PLAY RECAP ****
+bd01                       : ok=14   changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0
+bd02                       : ok=16   changed=1    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0
+web01                      : ok=21   changed=2    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0
+web02                      : ok=22   changed=2    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0
+
+PLAY RECAP ****
+bd01                       : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+bd02                       : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+web01                      : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+web02                      : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+alumne@control:$ lab2-deriva/revisio.sh
+4 servidors: 4 bé, 0 amb troballes (0), 0 no responen
+Informe complet: informes/2026-12-19_212632/informe.md
