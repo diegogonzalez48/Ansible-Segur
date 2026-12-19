@@ -1,0 +1,71 @@
+# El primer playbook: què vull, no com es fa
+alumne@control:$ cat playbooks/l02-primer.yml
+---
+# El primer playbook: un servidor web als servidors del grup «web».
+- name: Servidor web
+  hosts: web
+  become: true
+  tasks:
+    - name: Instal·la nginx
+      ansible.builtin.package:
+        name: nginx
+        state: present
+        update_cache: true
+
+    - name: Engega nginx, ara i a cada arrencada
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+# Primera execució: instal·la i engega
+alumne@control:$ ansible-playbook playbooks/l02-primer.yml
+
+PLAY [Servidor web] ****
+
+TASK [Gathering Facts] ****
+ok: [web01]
+ok: [web02]
+
+TASK [Instal·la nginx] ****
+changed: [web02]
+changed: [web01]
+
+TASK [Engega nginx, ara i a cada arrencada] ****
+changed: [web01]
+changed: [web02]
+
+PLAY RECAP ****
+web01                      : ok=3    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+web02                      : ok=3    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+# Segona execució: tot és com ha de ser, i no fa res
+alumne@control:$ ansible-playbook playbooks/l02-primer.yml
+
+PLAY [Servidor web] ****
+
+TASK [Gathering Facts] ****
+ok: [web01]
+ok: [web02]
+
+TASK [Instal·la nginx] ****
+ok: [web02]
+ok: [web01]
+
+TASK [Engega nginx, ara i a cada arrencada] ****
+ok: [web01]
+ok: [web02]
+
+PLAY RECAP ****
+web01                      : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+web02                      : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+# Algú l'atura. Ansible només arregla el que falta
+root@web01:$ systemctl stop nginx; systemctl is-active nginx
+inactive
+alumne@control:$ ansible-playbook playbooks/l02-primer.yml | tail -n 4
+PLAY RECAP ****
+web01                      : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+web02                      : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+root@web01:$ systemctl is-active nginx
+active

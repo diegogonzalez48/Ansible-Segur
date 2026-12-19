@@ -1,0 +1,24 @@
+= ansible-playbook lloc.yml
+= [web01] rm -f /etc/sudoers.d/20-operador; userdel -r operador 2>/dev/null
+= cp ~/.claus/known_hosts /tmp/kh; { grep -v '^web01 ' /tmp/kh; grep '^bd01 ' /tmp/kh | sed 's/^bd01/web01/'; } >~/.claus/known_hosts; pkill -f ansible/cp
+# Fem veure que un altre equip respon amb el nom de web01. Ansible hi enviaria els secrets?
+$ ansible web01 -m ping | grep -A8 UNREACHABLE
+? REMOTE HOST IDENTIFICATION HAS CHANGED
+? UNREACHABLE
+! ping: pong
+= cp /tmp/kh ~/.claus/known_hosts
+# Qui pot entrar per SSH? Ho diu sshd, no el fitxer
+$ [web01] sshd -T | grep -Ei '^(permitrootlogin|passwordauthentication|allowusers|maxauthtries)'
+? permitrootlogin no
+? passwordauthentication no
+? allowusers ansible
+# El compte d'Ansible pot fer-ho tot sense contrasenya: qui tingui la seva clau, també
+$ ansible web01 -m command -a "sudo -l -U ansible" -b | tail -n 2
+? NOPASSWD: ALL
+# Per a una tasca petita, un compte petit: només pot reiniciar nginx
+$ [web01] useradd -m operador && echo 'operador ALL=(root) NOPASSWD: /usr/bin/systemctl restart nginx' > /etc/sudoers.d/20-operador && visudo -cf /etc/sudoers.d/20-operador
+? parsed OK
+$ [web01] runuser -u operador -- sudo -n systemctl restart nginx && echo reiniciat; runuser -u operador -- sudo -n cat /etc/shadow
+? reiniciat
+! root:
+= [web01] rm -f /etc/sudoers.d/20-operador; userdel -r operador 2>/dev/null

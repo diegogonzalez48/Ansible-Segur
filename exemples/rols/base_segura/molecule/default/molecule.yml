@@ -1,0 +1,24 @@
+---
+# Prova el rol en dos contenidors nous i els esborra. A l'equip amfitrió, amb Docker:
+#   cd exemples/rols/base_segura && molecule test
+driver:
+  name: default
+platforms:
+  - name: prova-ubuntu
+    image: ansible-segur-ubuntu
+    dockerfile: ubuntu.Dockerfile
+  - name: prova-alma
+    image: ansible-segur-alma
+    dockerfile: alma.Dockerfile
+provisioner:
+  name: ansible
+  env:
+    ANSIBLE_ROLES_PATH: ${MOLECULE_PROJECT_DIRECTORY}/..
+  inventory:
+    host_vars:
+      prova-ubuntu: {ansible_connection: community.docker.docker}
+      prova-alma: {ansible_connection: community.docker.docker}
+verifier:
+  name: ansible
+scenario:
+  test_sequence: [destroy, create, converge, idempotence, verify, destroy]

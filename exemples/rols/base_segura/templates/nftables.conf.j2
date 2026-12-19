@@ -1,0 +1,14 @@
+#!/usr/sbin/nft -f
+# Gestionat per Ansible (rol base_segura). Només toca la seva taula: Docker i altres programes conserven les seves.
+table inet base_segura
+delete table inet base_segura
+table inet base_segura {
+    chain entrada {
+        type filter hook input priority filter; policy drop;
+        ct state established,related accept
+        ct state invalid drop
+        iif lo accept
+        meta l4proto { icmp, ipv6-icmp } accept
+        tcp dport { {{ base_segura_ports | unique | sort | join(', ') }} } accept
+    }
+}

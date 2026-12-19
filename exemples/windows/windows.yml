@@ -1,0 +1,49 @@
+---
+# Base segura per a Windows Server 2025. La connexió és per SSH, amb clau, com als servidors Linux.
+- name: Base segura de Windows
+  hosts: windows
+  gather_facts: false
+  tasks:
+    - name: Tallafocs actiu als tres perfils, i res no entra si no està permès
+      ansible.windows.win_powershell:
+        script: |
+          $canvis = 0
+          foreach ($p in Get-NetFirewallProfile) {
+              if ($p.Enabled -ne 'True' -or $p.DefaultInboundAction -ne 'Block') {
+                  Set-NetFirewallProfile -Name $p.Name -Enabled True -DefaultInboundAction Block
+                  $canvis++
+              }
+          }
+          $Ansible.Changed = $canvis -gt 0
+
+    - name: Treu SMB 1
+      ansible.windows.win_optional_feature:
+        name: SMB1Protocol
+        state: absent
+
+    - name: SMB, sempre signat
+      ansible.windows.win_powershell:
+        script: |
+          $Ansible.Changed = -not (Get-SmbServerConfiguration).RequireSecuritySignature
+          if ($Ansible.Changed) { Set-SmbServerConfiguration -RequireSecuritySignature $true -Force }
+
+    - name: Sense LLMNR, que permet robar credencials a la xarxa
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient
+        name: EnableMulticast
+        data: 0
+        type: dword
+
+    - name: PowerShell apunta els blocs que executa
+      ansible.windows.win_regedit:
+        path: HKLM:\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging
+        name: EnableScriptBlockLogging
+        data: 1
+        type: dword
+
+    - name: Sense cua d'impressió, si no és un servidor d'impressió
+      ansible.windows.win_service:
+        name: Spooler
+        state: stopped
+        start_mode: disabled
+      when: not (servidor_impressio | default(false))

@@ -1,0 +1,55 @@
+---
+# Busca el que cap rol no gestiona: coses que hi són de més. Només mira, no canvia res.
+- name: Què hi ha que no hauria de ser-hi
+  hosts: all
+  become: true
+  gather_facts: false
+  vars:
+    comptes_esperats: "{{ ['root', 'ansible'] + base_segura_administradors | default([]) | map(attribute='nom') }}"
+  tasks:
+    - name: Llegeix els comptes
+      ansible.builtin.getent:
+        database: passwd
+
+    - name: Busca els fitxers de cron que no són de cap paquet
+      ansible.builtin.shell: |
+        for f in /etc/cron.d/* /etc/cron.daily/* /var/spool/cron/* /var/spool/cron/crontabs/*; do
+          [ -f "$f" ] || continue
+          if command -v dpkg >/dev/null; then dpkg -S "$f" >/dev/null 2>&1 || echo "$f"
+          else rpm -qf "$f" >/dev/null 2>&1 || echo "$f"; fi
+        done
+      register: cron
+      changed_when: false
+
+    - name: Llegeix les claus que deixen entrar com a root
+      ansible.builtin.slurp:
+        src: /root/.ssh/authorized_keys
+      register: claus_root
+      failed_when: false
+
+    - name: Comptes amb UID 0 o que no esperàvem
+      ansible.builtin.assert:
+        that: sobren | length == 0
+        fail_msg: "Comptes de més: {{ sobren | join(', ') }}"
+        success_msg: Comptes, bé
+      vars:
+        amb_consola: >-
+          {{ ansible_facts['getent_passwd'] | dict2items | selectattr('value.5', 'search', 'sh$') | map(attribute='key') }}
+        uid_zero: >-
+          {{ ansible_facts['getent_passwd'] | dict2items | selectattr('value.1', 'equalto', '0') | map(attribute='key') }}
+        sobren: "{{ (amb_consola + uid_zero) | unique | difference(comptes_esperats) }}"
+      ignore_errors: true    # noqa: ignore-errors
+
+    - name: Tasques de cron que no són de cap paquet
+      ansible.builtin.assert:
+        that: cron.stdout_lines | length == 0
+        fail_msg: "Cron de més: {{ cron.stdout_lines | join(', ') }}"
+        success_msg: Cron, bé
+      ignore_errors: true    # noqa: ignore-errors
+
+    - name: Root no ha de tenir claus SSH
+      ansible.builtin.assert:
+        that: (claus_root.content | default('') | b64decode | trim) == ''
+        fail_msg: "Root té claus a authorized_keys"
+        success_msg: Claus de root, bé
+      ignore_errors: true    # noqa: ignore-errors

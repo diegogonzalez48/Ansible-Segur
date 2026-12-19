@@ -1,0 +1,19 @@
+# Inventari: quins servidors hi ha i a quins grups pertanyen.
+all:
+  children:
+    web:
+      hosts:
+        web01:
+        web02:
+    bd:
+      hosts:
+        bd01:
+        bd02:
+    ubuntu:
+      hosts:
+        web01:
+        bd01:
+    alma:
+      hosts:
+        web02:
+        bd02:

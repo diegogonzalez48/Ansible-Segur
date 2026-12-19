@@ -1,0 +1,22 @@
+= ansible web -b -m file -a 'path=/etc/nginx/conf.d/intranet.conf state=absent'
+= ansible web -b -m file -a 'path=/srv/intranet state=absent'
+# Una plantilla és un fitxer amb forats
+$ cat plantilles/intranet.conf.j2
+? listen {{ web_port }};
+# El handler només s'executa si la configuració canvia
+$ ansible-playbook playbooks/l04-plantilles.yml
+? RUNNING HANDLER [Recarrega nginx]
+? failed=0
+$ python3 -c "import urllib.request as u; print(u.urlopen('http://web01:8080').read().decode())"
+? Servit per web01
+# Què passaria si canviés el port? Mirar sense tocar
+$ ansible-playbook playbooks/l04-plantilles.yml -l web01 --check --diff -e web_port=8081
+? - listen 8080;
+? + listen 8081;
+$ [web01] grep listen /etc/nginx/conf.d/intranet.conf
+? listen 8080;
+! 8081
+# Sense canvis no hi ha handler
+$ ansible-playbook playbooks/l04-plantilles.yml | tail -n 4
+? changed=0
+! changed=1

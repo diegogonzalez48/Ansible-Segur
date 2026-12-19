@@ -1,0 +1,14 @@
+site/
+.venv/
+__pycache__/
+.cache/
+exemples/.env
+exemples/informes/
+exemples/.ansible/
+# Mai al repositori
+id_*
+vault*.txt
+*.key
+
+exemples/lab4-porpra/segur/vars/
+exemples/telegram/secret.yml

@@ -1,0 +1,57 @@
+name: Prova els exemples
+
+# Engega el laboratori amb Docker i hi executa demos, atacs, incident, Telegram (de mentida), Molecule i Windows.
+on:
+  push:
+    branches: [main]
+    paths: ["exemples/**", "proves/**", ".github/workflows/exemples.yml"]
+  pull_request:
+    paths: ["exemples/**", "proves/**", ".github/workflows/exemples.yml"]
+  schedule:
+    # El dia 1 de cada mes a les 08:23 UTC.
+    - cron: "23 8 1 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  labs:
+    name: Demos i laboratoris
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: proves/prova-labs.sh
+
+  molecule:
+    name: Rol amb Molecule
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv ~/molecule && . ~/molecule/bin/activate
+          pip install -q ansible-core==2.22.1 molecule==26.12.0 requests
+          ansible-galaxy collection install ansible.posix:2.2.2 community.general:14.1.0 community.docker:5.4.1
+          cd exemples/rols/base_segura && molecule test
+
+  windows:
+    name: Windows Server 2025
+    runs-on: windows-2025
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: ./proves/prova-windows.ps1

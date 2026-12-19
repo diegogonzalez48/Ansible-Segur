@@ -1,0 +1,22 @@
+= [web01] apt-get purge -y -q nginx nginx-common >/dev/null 2>&1; rm -rf /etc/nginx
+= [web02] dnf -y -q remove nginx nginx-core >/dev/null 2>&1; rm -rf /etc/nginx
+# El primer playbook: què vull, no com es fa
+$ cat playbooks/l02-primer.yml
+? state: present
+# Primera execució: instal·la i engega
+$ ansible-playbook playbooks/l02-primer.yml
+? changed=2
+? failed=0
+# Segona execució: tot és com ha de ser, i no fa res
+$ ansible-playbook playbooks/l02-primer.yml
+? changed=0
+! changed=1
+# Algú l'atura. Ansible només arregla el que falta
+$ [web01] systemctl stop nginx; systemctl is-active nginx
+? inactive
+$ ansible-playbook playbooks/l02-primer.yml | tail -n 4
+? changed=1
+? changed=0
+$ [web01] systemctl is-active nginx
+? active
+! inactive

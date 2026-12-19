@@ -1,0 +1,8 @@
+# {{ ansible_managed | default('Fitxer gestionat per Ansible: no el canviïs a mà') }}
+server {
+    listen {{ web_port }};
+    server_tokens off;
+    root /srv/intranet;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Content-Security-Policy "default-src 'self'" always;
+}

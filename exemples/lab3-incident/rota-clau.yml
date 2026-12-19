@@ -1,0 +1,47 @@
+---
+# Canvia la clau SSH d'Ansible. La vella només s'esborra quan la nova ja ha funcionat a TOTS els servidors.
+- name: 1 · Una clau nova
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Crea-la
+      ansible.builtin.command:
+        argv: [ssh-keygen, -q, -t, ed25519, -N, "", -C, ansible@control, -f, "{{ '~/.claus/id_ansible.nova' | expanduser }}"]
+        creates: "{{ '~/.claus/id_ansible.nova' | expanduser }}"
+
+- name: 2 · Reparteix-la i prova-la
+  hosts: all
+  gather_facts: false
+  any_errors_fatal: true          # si falla en un, ningú perd la clau vella
+  tasks:
+    - name: Afegeix la nova, sense treure la vella
+      ansible.posix.authorized_key:
+        user: "{{ ansible_user }}"
+        key: "{{ lookup('file', '~/.claus/id_ansible.nova.pub') }}"
+
+    - name: Entra amb la nova
+      ansible.builtin.command: >-
+        ssh -F none -i ~/.claus/id_ansible.nova -o IdentitiesOnly=yes -o BatchMode=yes
+        -o UserKnownHostsFile=~/.claus/known_hosts {{ ansible_user }}@{{ inventory_hostname }} true
+      delegate_to: localhost
+      changed_when: false
+
+- name: 3 · Treu la vella
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Que només quedi la nova
+      ansible.posix.authorized_key:
+        user: "{{ ansible_user }}"
+        key: "{{ lookup('file', '~/.claus/id_ansible.nova.pub') }}"
+        exclusive: true
+
+- name: 4 · Fes servir la nova
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Canvia els fitxers de lloc
+      ansible.builtin.shell: cd ~/.claus && mv id_ansible.nova id_ansible && mv id_ansible.nova.pub id_ansible.pub
+      changed_when: true

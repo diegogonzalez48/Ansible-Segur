@@ -1,0 +1,3 @@
+web_titol: Intranet d'empresa.lab
+web_port: 8080
+ports_del_grup: ["{{ web_port }}"]

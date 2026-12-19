@@ -1,0 +1,51 @@
+# L'inventari, dibuixat
+alumne@control:$ ansible-inventory --graph
+@all:
+  |--@ungrouped:
+  |--@web:
+  |  |--web01
+  |  |--web02
+  |--@bd:
+  |  |--bd01
+  |  |--bd02
+  |--@ubuntu:
+  |  |--web01
+  |  |--bd01
+  |--@alma:
+  |  |--web02
+  |  |--bd02
+
+# Grups, exclusions i interseccions
+alumne@control:$ ansible web --list-hosts
+  hosts (2):
+    web01
+    web02
+alumne@control:$ ansible 'bd:&alma' --list-hosts
+  hosts (1):
+    bd02
+alumne@control:$ ansible 'all:!web' --list-hosts
+  hosts (2):
+    bd01
+    bd02
+
+# Com a root només si cal: «become»
+alumne@control:$ ansible web01 -m command -a "whoami"
+web01 | CHANGED | rc=0 >>
+ansible
+alumne@control:$ ansible web01 -m command -a "whoami" --become
+web01 | CHANGED | rc=0 >>
+root
+
+# Quines variables té un servidor, i d'on surten?
+alumne@control:$ ansible-inventory --host web01
+{
+    "ansible_local": {},
+    "ansible_ssh_private_key_file": "~/.claus/id_ansible",
+    "ansible_user": "ansible",
+    "base_segura_ports": "{{ [22] + (ports_del_grup | default([])) }}",
+    "ports_del_grup": [
+        "{{ web_port }}"
+    ],
+    "web_port": 8080,
+    "web_titol": "Intranet d'empresa.lab"
+}

@@ -1,0 +1,14 @@
+# Cada paquet de Python del node de control, amb la seva empremta
+$ grep -A2 '^ansible-core' control/requirements.txt
+? --hash=sha256:
+# Les col·leccions, amb versió exacta
+$ cat control/requirements.yml
+? version: 14.1.0
+$ ansible-galaxy collection list | grep -E 'posix|general|windows'
+? community.general 14.1.0
+# Un mòdul és codi que s'executa com a root als teus servidors. Es pot llegir
+$ grep -n 'no_log' /opt/colleccions/ansible_collections/community/general/plugins/modules/telegram.py
+? token
+# Revisió automàtica dels playbooks
+$ ansible-lint --offline lloc.yml 2>/dev/null; echo "codi $?"
+? codi 0

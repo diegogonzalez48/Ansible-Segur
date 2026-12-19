@@ -1,0 +1,41 @@
+---
+- name: Intranet
+  hosts: web
+  become: true
+  tasks:
+    - name: Instal·la nginx
+      ansible.builtin.package:
+        name: nginx
+        state: present
+        update_cache: true
+
+    - name: Crea la carpeta del web
+      ansible.builtin.file:
+        path: /srv/intranet
+        state: directory
+        mode: "0755"
+
+    - name: Escriu la pàgina
+      ansible.builtin.template:
+        src: ../plantilles/index.html.j2
+        dest: /srv/intranet/index.html
+        mode: "0644"
+
+    - name: Configura el lloc
+      ansible.builtin.template:
+        src: ../plantilles/intranet.conf.j2
+        dest: /etc/nginx/conf.d/intranet.conf
+        mode: "0644"
+      notify: Recarrega nginx
+
+    - name: Engega nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Recarrega nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

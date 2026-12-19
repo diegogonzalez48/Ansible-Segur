@@ -1,0 +1,25 @@
+---
+- name: Crea els administradors
+  ansible.builtin.user:
+    name: "{{ item.nom }}"
+    shell: /bin/bash
+    password: "!"                 # sense contrasenya: només s'hi entra amb clau
+    update_password: on_create
+  loop: "{{ base_segura_administradors }}"
+  loop_control: {label: "{{ item.nom }}"}
+
+- name: Posa'ls la clau, i només aquella
+  ansible.posix.authorized_key:
+    user: "{{ item.nom }}"
+    key: "{{ item.clau }}"
+    exclusive: true
+  loop: "{{ base_segura_administradors }}"
+  loop_control: {label: "{{ item.nom }}"}
+
+- name: Dona'ls sudo
+  ansible.builtin.template:
+    src: sudoers.j2
+    dest: /etc/sudoers.d/10-administradors
+    mode: "0440"
+    validate: visudo -cf %s       # un sudoers amb un error deixa tothom fora
+  when: base_segura_administradors | length > 0

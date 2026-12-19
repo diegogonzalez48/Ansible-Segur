@@ -1,0 +1,23 @@
+---
+# INSEGUR A PROPÒSIT. Funciona, i fa tot el que no s'ha de fer.
+- name: Desplega l'aplicació
+  hosts: bd
+  become: true
+  gather_facts: false
+  vars_files: [vars/secrets.yml]
+  tasks:
+    - name: Crea l'usuari de la base de dades
+      ansible.builtin.shell: "/usr/local/bin/crea-usuari --usuari intranet --clau {{ clau_bd }}"
+      changed_when: true
+
+    - name: Escriu la configuració
+      ansible.builtin.template:
+        src: ../app.env.j2
+        dest: /etc/intranet.env
+        mode: "0644"
+      diff: true
+
+    - name: Dona d'alta el personal
+      ansible.builtin.shell: "echo Benvingut {{ item.nom }} >> /var/log/altes.txt"
+      loop: "{{ lookup('file', fitxer_altes) | community.general.from_csv }}"
+      changed_when: true

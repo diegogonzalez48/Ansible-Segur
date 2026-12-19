@@ -1,0 +1,54 @@
+# Laboratori d'Ansible: un node de control i quatre servidors petits, en una xarxa pròpia.
+#   ./prepara.sh              engega i reparteix les claus
+#   docker compose down -v    ho esborra tot
+# Cap port obert a l'equip i cap contenidor privilegiat. Cal Docker 28 o posterior (provat amb 29.4).
+name: ansible-segur
+
+x-servidor: &servidor
+  security_opt: ["writable-cgroups=true"]   # perquè hi funcioni systemd sense fer el contenidor privilegiat
+  cap_add: [NET_ADMIN]                      # perquè hi funcioni el tallafocs
+  tmpfs: [/run, /run/lock, /tmp]
+  networks: [lab]
+  mem_limit: 512m
+  healthcheck:
+    test: ["CMD-SHELL", "ss -ltn | grep -q ':22 ' && [ -s /etc/ssh/ssh_host_ed25519_key.pub ]"]
+    interval: 2s
+    retries: 30
+
+services:
+  control:
+    build:
+      context: control
+      args: {UID: "${LAB_UID:-1000}"}
+    image: ansible-segur-control
+    hostname: control
+    init: true
+    command: sleep infinity
+    networks: [lab]
+    working_dir: /curs
+    volumes:
+      - ./:/curs
+      - claus:/home/alumne/.claus           # clau SSH i contrasenya de Vault: fora de la carpeta del curs
+
+  web01: &ubuntu
+    <<: *servidor
+    build: {context: servidors, dockerfile: ubuntu.Dockerfile}
+    image: ansible-segur-ubuntu
+    hostname: web01
+  web02: &alma
+    <<: *servidor
+    build: {context: servidors, dockerfile: alma.Dockerfile}
+    image: ansible-segur-alma
+    hostname: web02
+  bd01:
+    <<: *ubuntu
+    hostname: bd01
+  bd02:
+    <<: *alma
+    hostname: bd02
+
+volumes:
+  claus:
+
+networks:
+  lab:

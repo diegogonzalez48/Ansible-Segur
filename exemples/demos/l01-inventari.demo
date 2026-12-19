@@ -1,0 +1,22 @@
+# L'inventari, dibuixat
+$ ansible-inventory --graph
+? @web
+? web02
+# Grups, exclusions i interseccions
+$ ansible web --list-hosts
+? hosts (2)
+$ ansible 'bd:&alma' --list-hosts
+? bd02
+! bd01
+$ ansible 'all:!web' --list-hosts
+? hosts (2)
+! web01
+# Com a root només si cal: «become»
+$ ansible web01 -m command -a "whoami"
+? ansible
+$ ansible web01 -m command -a "whoami" --become
+? root
+# Quines variables té un servidor, i d'on surten?
+$ ansible-inventory --host web01
+? web_port
+! CLAU

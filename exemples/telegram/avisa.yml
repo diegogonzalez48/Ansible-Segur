@@ -1,0 +1,31 @@
+---
+# Envia un resum per Telegram. Només surt a internet el node de control, i només hi van recomptes.
+#   ansible-playbook telegram/avisa.yml -e @informes/DATA/resum.json
+- name: Avisa per Telegram
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files: [secret.yml]               # xifrat amb Vault: telegram_token i telegram_xat
+  vars:
+    telegram_host: api.telegram.org
+    icona: "{{ '✅' if (amb_troballes | int) + (no_respon | int) == 0 else '⚠️' }}"
+    missatge: |-
+      {{ icona }} Revisió de {{ total | int }} servidors
+      {{ be | int }} bé · {{ amb_troballes | int }} amb troballes · {{ no_respon | int }} no responen
+      Detalls: informe al node de control
+  tasks:
+    - name: Envia el resum
+      community.general.telegram:
+        token: "{{ telegram_token }}"
+        api_host: "{{ telegram_host }}"
+        api_args:
+          chat_id: "{{ telegram_xat }}"
+          parse_mode: plain
+          text: "{{ missatge }}"
+      no_log: true                       # imprescindible: si falla, el mòdul escriu l'adreça amb el token
+      register: avis
+      failed_when: false
+
+    - name: Digues com ha anat, sense cap dada del token
+      ansible.builtin.debug:
+        msg: "{{ 'Avís enviat' if avis is changed else 'Telegram no ha acceptat l''avís. La revisió continua sent vàlida.' }}"

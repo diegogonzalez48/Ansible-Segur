@@ -1,0 +1,50 @@
+# Un node de control i quatre servidors. Quina versió tenim?
+alumne@control:$ ansible --version | head -n 1
+ansible [core 2.22.1]
+
+# Els servidors responen?
+alumne@control:$ ansible all -m ping
+web01 | SUCCESS => 
+    ansible_facts:
+        discovered_interpreter_python: /usr/bin/python3.14
+    changed: false
+    ping: pong
+bd01 | SUCCESS => 
+    ansible_facts:
+        discovered_interpreter_python: /usr/bin/python3.14
+    changed: false
+    ping: pong
+bd02 | SUCCESS => 
+    ansible_facts:
+        discovered_interpreter_python: /usr/bin/python3.12
+    changed: false
+    ping: pong
+web02 | SUCCESS => 
+    ansible_facts:
+        discovered_interpreter_python: /usr/bin/python3.12
+    changed: false
+    ping: pong
+
+# Una sola ordre, quatre respostes. Dos sistemes diferents
+alumne@control:$ ansible all -m command -a "uptime -p"
+bd01 | CHANGED | rc=0 >>
+up 1 minute
+web01 | CHANGED | rc=0 >>
+up 1 minute
+web02 | CHANGED | rc=0 >>
+up 1 minute
+bd02 | CHANGED | rc=0 >>
+up 1 minute
+alumne@control:$ ansible all -m setup -a "filter=ansible_distribution*" | grep -E "SUCCESS|distribution(_version)?:"
+bd02 | SUCCESS => 
+        ansible_distribution: AlmaLinux
+        ansible_distribution_version: '10.3'
+web02 | SUCCESS => 
+        ansible_distribution: AlmaLinux
+        ansible_distribution_version: '10.3'
+web01 | SUCCESS => 
+        ansible_distribution: Ubuntu
+        ansible_distribution_version: '26.04'
+bd01 | SUCCESS => 
+        ansible_distribution: Ubuntu
+        ansible_distribution_version: '26.04'

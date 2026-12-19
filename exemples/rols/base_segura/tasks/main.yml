@@ -1,0 +1,26 @@
+---
+- name: Comprova que el sistema és dels previstos
+  ansible.builtin.assert:
+    that: ansible_facts['distribution'] in ['Ubuntu', 'AlmaLinux']
+    fail_msg: "Aquest rol només s'ha provat a Ubuntu 26.04 i AlmaLinux 10."
+    quiet: true
+
+- name: Comptes d'administració
+  ansible.builtin.import_tasks: comptes.yml
+
+- name: Servei SSH
+  ansible.builtin.import_tasks: ssh.yml
+  tags: [ssh]
+
+- name: Tallafocs
+  ansible.builtin.include_tasks: "tallafocs-{{ ansible_facts['os_family'] }}.yml"
+
+- name: Actualitzacions
+  ansible.builtin.include_tasks: "actualitzacions-{{ ansible_facts['os_family'] }}.yml"
+
+- name: Fitxers sensibles
+  ansible.builtin.import_tasks: fitxers.yml
+
+- name: Nucli i auditoria
+  ansible.builtin.include_tasks: nucli.yml
+  when: base_segura_te_nucli | bool

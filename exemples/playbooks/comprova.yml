@@ -1,0 +1,45 @@
+---
+# Comprova el resultat des de fora, com ho veuria un atacant, i des de dins.
+- name: Des de dins
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Demana a sshd la configuració que fa servir de debò
+      ansible.builtin.command: /usr/sbin/sshd -T
+      register: sshd
+      changed_when: false
+      check_mode: false
+
+    - name: Les regles de SSH s'apliquen
+      ansible.builtin.assert:
+        that:
+          - "'permitrootlogin no' in sshd.stdout_lines"
+          - "'passwordauthentication no' in sshd.stdout_lines"
+          - "'x11forwarding no' in sshd.stdout_lines"
+        success_msg: SSH, bé
+
+- name: Des de fora
+  hosts: all
+  gather_facts: false
+  become: false
+  tasks:
+    - name: SSH no ha d'oferir contrasenya
+      ansible.builtin.command: >-
+        ssh -F none -o BatchMode=no -o NumberOfPasswordPrompts=0 -o PubkeyAuthentication=no
+        -o UserKnownHostsFile=~/.claus/known_hosts ansible@{{ inventory_hostname }} true
+      delegate_to: localhost
+      register: sense_clau
+      changed_when: false
+      failed_when: "'password' in sense_clau.stderr.split('Permission denied')[-1] or sense_clau.rc == 0"
+
+    - name: Els ports permesos responen i un de no permès, no
+      ansible.builtin.wait_for:
+        host: "{{ inventory_hostname }}"
+        port: "{{ item }}"
+        state: started
+        timeout: 2
+      delegate_to: localhost
+      register: resposta_port
+      failed_when: (resposta_port is failed) != (item == 9999)
+      loop: "{{ [22, 9999] + ([web_port] if 'web' in group_names else []) }}"

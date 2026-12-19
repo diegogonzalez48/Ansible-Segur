@@ -1,0 +1,33 @@
+---
+- name: Crea els contenidors de prova
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Construeix les imatges
+      ansible.builtin.command:
+        argv: [docker, build, -q, -t, "{{ item.image }}", -f, "{{ item.dockerfile }}", .]
+        chdir: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}/../../servidors"
+      loop: "{{ molecule_yml.platforms }}"
+      loop_control: {label: "{{ item.name }}"}
+      changed_when: false
+
+    - name: Engega'ls
+      community.docker.docker_container:
+        name: "{{ item.name }}"
+        image: "{{ item.image }}"
+        security_opts: ["writable-cgroups=true"]
+        capabilities: [NET_ADMIN]
+        tmpfs: [/run, /run/lock, /tmp]
+      loop: "{{ molecule_yml.platforms }}"
+      loop_control: {label: "{{ item.name }}"}
+
+    - name: Espera que systemd estigui a punt
+      ansible.builtin.command: docker exec {{ item.name }} systemctl is-system-running
+      register: engegat
+      until: "'running' in engegat.stdout or 'degraded' in engegat.stdout"
+      retries: 30
+      delay: 1
+      changed_when: false
+      failed_when: false
+      loop: "{{ molecule_yml.platforms }}"
+      loop_control: {label: "{{ item.name }}"}

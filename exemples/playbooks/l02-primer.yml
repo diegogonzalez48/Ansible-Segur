@@ -1,0 +1,17 @@
+---
+# El primer playbook: un servidor web als servidors del grup «web».
+- name: Servidor web
+  hosts: web
+  become: true
+  tasks:
+    - name: Instal·la nginx
+      ansible.builtin.package:
+        name: nginx
+        state: present
+        update_cache: true
+
+    - name: Engega nginx, ara i a cada arrencada
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true

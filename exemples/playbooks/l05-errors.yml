@@ -1,0 +1,41 @@
+---
+# Canvia la configuració del web amb xarxa de seguretat: si és dolenta, torna a l'anterior.
+- name: Canvi amb marxa enrere
+  hosts: web
+  become: true
+  serial: 1                        # d'un en un: si falla el primer, el segon ni es toca
+  vars:
+    directiva: "client_max_body_size 2m;"
+  tasks:
+    - name: Canvi protegit
+      block:
+        - name: Escriu la directiva, amb còpia de l'anterior
+          ansible.builtin.copy:
+            dest: /etc/nginx/conf.d/limits.conf
+            content: "{{ directiva }}\n"
+            mode: "0644"
+          register: canvi
+
+        - name: Comprova la configuració sencera
+          ansible.builtin.command: nginx -t
+          changed_when: false
+
+        - name: Aplica-la     # noqa: no-handler (aquí es vol ara, i no al final)
+          ansible.builtin.service:
+            name: nginx
+            state: reloaded
+          when: canvi is changed
+      rescue:
+        - name: Treu el canvi dolent
+          ansible.builtin.file:
+            path: /etc/nginx/conf.d/limits.conf
+            state: absent
+
+        - name: Atura't aquí
+          ansible.builtin.fail:
+            msg: "{{ inventory_hostname }}: configuració dolenta. S'ha desfet i no es toca cap altre servidor."
+      always:
+        - name: El web encara respon?
+          ansible.builtin.uri:
+            url: "http://localhost:{{ web_port }}/"
+            status_code: 200

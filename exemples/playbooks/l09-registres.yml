@@ -1,0 +1,23 @@
+---
+# Compara una tasca que ensenya la contrasenya amb una que no.
+- name: Què queda escrit
+  hosts: bd01
+  become: true
+  gather_facts: false
+  vars:
+    clau_app: demo-No-Es-De-Cap-Servidor
+  tasks:
+    - name: Sense protegir
+      ansible.builtin.copy:
+        dest: /root/app-malament.env
+        content: "CLAU={{ clau_app }}\n"
+        mode: "0600"
+      diff: true
+
+    - name: Protegida
+      ansible.builtin.copy:
+        dest: /root/app-be.env
+        content: "CLAU={{ clau_app }}\n"
+        mode: "0600"
+      diff: false
+      no_log: true

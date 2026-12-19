@@ -1,0 +1,12 @@
+= [bd01] rm -f /root/app-*.env
+# La mateixa contrasenya, escrita amb dues tasques: una de descuidada i una de protegida
+$ ansible-playbook playbooks/l09-registres.yml
+? +CLAU=demo-No-Es-De-Cap-Servidor
+? changed=2
+# I si demanem tots els detalls amb -vvv? La protegida continua amagada
+$ ansible-playbook playbooks/l09-registres.yml -vvv | grep -o "censored.*"
+? no_log: true
+! No-Es-De-Cap
+# I al servidor, qui ho pot llegir?
+$ [bd01] ls -l /root/app-be.env
+? -rw-------

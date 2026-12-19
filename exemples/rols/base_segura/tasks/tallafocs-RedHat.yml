@@ -1,0 +1,30 @@
+---
+- name: Instal·la firewalld
+  ansible.builtin.dnf:
+    name: [firewalld, python3-firewall]
+
+- name: Obre els ports abans d'engegar-lo
+  ansible.posix.firewalld:
+    port: "{{ item }}/tcp"
+    zone: public
+    permanent: true
+    state: enabled
+    offline: true
+  loop: "{{ base_segura_ports }}"
+  register: base_segura_ports_oberts
+
+- name: Treu els serveis que venen oberts i no calen
+  ansible.posix.firewalld:
+    service: "{{ item }}"
+    zone: public
+    permanent: true
+    state: disabled
+    offline: true
+  loop: [ssh, cockpit, dhcpv6-client]
+  register: base_segura_serveis_tancats
+
+- name: Activa el tallafocs
+  ansible.builtin.service:
+    name: firewalld
+    state: "{{ 'restarted' if base_segura_ports_oberts is changed or base_segura_serveis_tancats is changed else 'started' }}"
+    enabled: true

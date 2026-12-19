@@ -1,0 +1,13 @@
+# Gestionat per Ansible (rol base_segura)
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+AuthenticationMethods publickey
+AllowUsers {{ (base_segura_ssh_usuaris + base_segura_administradors | map(attribute='nom')) | unique | join(' ') }}
+MaxAuthTries 3
+LoginGraceTime 30
+X11Forwarding no
+AllowAgentForwarding no
+AllowTcpForwarding no
+LogLevel VERBOSE
+Banner /etc/issue.net

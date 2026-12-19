@@ -1,0 +1,83 @@
+---
+# Resposta a un compte compromès, a tots els servidors alhora. PRIMER les proves, després els canvis.
+#   ansible-playbook lab3-incident/resposta.yml -e compte=joan
+- name: 1 · Recollir proves
+  hosts: all
+  become: true
+  gather_facts: false
+  vars:
+    recull: "/root/incident-{{ compte }}"
+  tasks:
+    - name: El compte ha de ser un nom normal, i mai el d'Ansible ni root
+      ansible.builtin.assert:
+        that:
+          - compte is match('^[a-z][a-z0-9_-]{0,31}$')
+          - compte not in ['root', ansible_user]
+        quiet: true
+
+    - name: Carpeta de proves
+      ansible.builtin.file: {path: "{{ recull }}", state: directory, mode: "0700"}
+
+    - name: Desa l'estat abans de tocar res
+      ansible.builtin.shell: |      # noqa: risky-shell-pipe (un grep que no troba res no és cap error)
+        {
+          echo "== data";      date --iso-8601=seconds
+          echo "== compte";    getent passwd {{ compte | quote }}; id {{ compte | quote }}
+          echo "== processos"; ps -o pid,ppid,lstart,args -u {{ compte | quote }}
+          echo "== sessions";  who -a 2>/dev/null; last -n 50 2>/dev/null
+          echo "== ssh";       journalctl -u ssh -u sshd --no-pager -o short-iso -n 500 2>/dev/null | grep -F {{ compte | quote }}
+          echo "== fitxers";   find / -xdev -user {{ compte | quote }} -type f -printf '%T+ %m %s %p\n' 2>/dev/null
+          echo "== menció a /etc"; grep -rlwF {{ compte | quote }} /etc 2>/dev/null
+        } >{{ recull }}/estat.txt
+        tar -czf {{ recull }}/fitxers.tgz --ignore-failed-read \
+          $(getent passwd {{ compte | quote }} | cut -d: -f6)/.ssh \
+          $(grep -rlwF {{ compte | quote }} /etc/cron* /etc/sudoers.d /etc/ssh/sshd_config.d 2>/dev/null) \
+          $(find /tmp /var/tmp /dev/shm -xdev -user {{ compte | quote }} -type f 2>/dev/null) 2>/dev/null
+        cd {{ recull }} && sha256sum estat.txt fitxers.tgz >empremtes.txt
+      args:
+        executable: /bin/bash
+        creates: "{{ recull }}/empremtes.txt"
+
+    - name: Porta les proves al node de control
+      ansible.builtin.fetch:
+        src: "{{ recull }}/{{ item }}"
+        dest: "{{ playbook_dir }}/../informes/incident-{{ compte }}/{{ inventory_hostname }}/"
+        flat: true
+      loop: [estat.txt, fitxers.tgz, empremtes.txt]
+
+- name: 2 · Tallar l'accés
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Treu els permisos, les tasques i les excepcions del compte
+      ansible.builtin.file: {path: "{{ item }}", state: absent}
+      loop:
+        - "/etc/sudoers.d/{{ compte }}"
+        - "/etc/cron.d/{{ compte }}"
+        - "/etc/ssh/sshd_config.d/00-aa-{{ compte }}.conf"
+        - "/var/spool/cron/{{ compte }}"
+        - "/var/spool/cron/crontabs/{{ compte }}"
+
+    - name: Bloqueja el compte, sense esborrar-lo
+      ansible.builtin.user:
+        name: "{{ compte }}"
+        password_lock: true
+        shell: /usr/sbin/nologin
+        expires: 0
+
+    - name: Treu-li les claus SSH (ja són a les proves)
+      ansible.builtin.file:
+        path: "/home/{{ compte }}/.ssh/authorized_keys"
+        state: absent
+
+    - name: Recarrega SSH
+      ansible.builtin.systemd_service:
+        name: sshd            # a Ubuntu és un àlies de «ssh»
+        state: reloaded
+
+    - name: Tanca les seves sessions i programes
+      ansible.builtin.command: "pkill -KILL -u {{ compte }}"
+      register: mata
+      changed_when: mata.rc == 0
+      failed_when: mata.rc > 1

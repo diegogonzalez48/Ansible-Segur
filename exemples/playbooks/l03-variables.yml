@@ -1,0 +1,37 @@
+---
+- name: Carpetes i eines segons el sistema
+  hosts: all
+  become: true
+  vars:
+    eines_comunes: [curl, rsync]
+    eines:
+      Debian: [ncat]
+      RedHat: [nmap-ncat]
+    carpetes:
+      - {cami: /srv/dades, mode: "0750"}
+      - {cami: /srv/copies, mode: "0700"}
+  tasks:
+    - name: Digues quin sistema és
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}"
+
+    - name: Instal·la les eines de cada família
+      ansible.builtin.package:
+        name: "{{ eines_comunes + eines[ansible_facts['os_family']] }}"
+        state: present
+
+    - name: Crea les carpetes
+      ansible.builtin.file:
+        path: "{{ item.cami }}"
+        state: directory
+        mode: "{{ item.mode }}"
+      loop: "{{ carpetes }}"
+      loop_control:
+        label: "{{ item.cami }}"
+
+    - name: Només als servidors de bases de dades
+      ansible.builtin.file:
+        path: /srv/bd
+        state: directory
+        mode: "0700"
+      when: "'bd' in group_names"

@@ -1,0 +1,9 @@
+---
+- name: Aplica el rol
+  hosts: all
+  vars:
+    base_segura_ports: [22, 8443]
+    base_segura_administradors:
+      - {nom: anna, clau: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ0000000000000000000000000000000000000000000 prova"}
+  roles:
+    - base_segura

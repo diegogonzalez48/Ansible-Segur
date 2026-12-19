@@ -1,0 +1,18 @@
+= rm -rf /tmp/v; mkdir /tmp/v
+# Un secret en un fitxer de text el llegeix tothom que tingui el repositori
+$ cd /tmp/v && echo 'clau_bd: No-Es-De-Cap-Servidor-7' > secrets.yml && cat secrets.yml
+? No-Es-De-Cap-Servidor-7
+# Xifrem-lo. La contrasenya de Vault és fora del projecte, a ~/.claus
+$ cd /tmp/v && ansible-vault encrypt secrets.yml; head -n 3 secrets.yml
+? $ANSIBLE_VAULT;1.1;AES256
+! Cap-Servidor
+# Ansible el desxifra en memòria quan el necessita
+$ cd /tmp/v && ansible localhost -m debug -a "msg='La clau té {{ clau_bd | length }} caràcters'" -e @secrets.yml
+? La clau té 23 caràcters
+# Amb una altra contrasenya no s'obre
+$ cd /tmp/v && echo una-altra > altra.txt && ANSIBLE_VAULT_PASSWORD_FILE=altra.txt ansible-vault view secrets.yml
+? Decryption failed
+! Cap-Servidor
+# Canviar la contrasenya de Vault, si algú marxa de l'equip
+$ cd /tmp/v && ansible-vault rekey secrets.yml --new-vault-password-file altra.txt; ANSIBLE_VAULT_PASSWORD_FILE=altra.txt ansible-vault view secrets.yml
+? clau_bd

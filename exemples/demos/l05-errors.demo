@@ -1,0 +1,18 @@
+= ansible-playbook playbooks/l04-plantilles.yml
+= ansible web -b -m file -a 'path=/etc/nginx/conf.d/limits.conf state=absent'
+# Un canvi bo, d'un servidor en un
+$ ansible-playbook playbooks/l05-errors.yml | tail -n 5
+? changed=2
+? failed=0
+= ansible web -b -m file -a 'path=/etc/nginx/conf.d/limits.conf state=absent'
+# Ara amb una directiva mal escrita
+$ ansible-playbook playbooks/l05-errors.yml -e 'directiva="client_max_body_sice 2m;"'
+? unknown directive
+? S'ha desfet i no es toca cap altre servidor
+? rescued=1
+! ok: [web02]
+# El web no ha caigut en cap moment, i web02 ni s'ha tocat
+$ python3 -c "import urllib.request as u; print(u.urlopen('http://web01:8080').status)"
+? 200
+$ [web02] ls /etc/nginx/conf.d/
+! limits.conf
