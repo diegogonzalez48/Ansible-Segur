@@ -1,7 +1,7 @@
 #!/bin/bash
 # prova-labs.sh — tot el curs amb Docker, com el farà l'alumnat. Esborra els seus contenidors en acabar.
 set -uo pipefail
-cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../exemples"
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../exemples" || exit 1
 fallades=0
 titol() { printf '\n########## %s\n' "$*"; }
 malament() { echo "FALLA: $*"; fallades=$((fallades + 1)); }

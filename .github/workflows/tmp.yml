@@ -2,9 +2,34 @@ name: tmp
 on: {push: {branches: [proves]}}
 permissions: {contents: read}
 jobs:
-  t:
+  labs:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: proves/prova-labs.sh
+  molecule:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          sudo apt-get install -y -q python3-venv >/dev/null; python3 -m venv ~/m; . ~/m/bin/activate
+          pip install -q ansible-core==2.22.1 molecule==26.12.0 requests
+          ansible-galaxy collection install ansible.posix:2.2.2 community.general:14.1.0 community.docker:5.4.1 | tail -n 3
+          cd exemples/rols/base_segura && echo 'INICI' && molecule test
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - shell: pwsh
+        run: |
+          Write-Host INICI
+          wsl --version; wsl --list
+          wsl --set-default-version 1
+          wsl --install Ubuntu-24.04 --no-launch --web-download
+          wsl --list -v
+          ubuntu2404.exe install --root
+          wsl -d Ubuntu-24.04 -u root -- uname -a
+          wsl -d Ubuntu-24.04 -u root -- bash -c "curl -LsSf https://astral.sh/uv/0.11.32/install.sh | sh; ~/.local/bin/uv venv -q --python 3.14 /opt/a && ~/.local/bin/uv pip install -q --python /opt/a/bin/python ansible-core==2.22.1 && /opt/a/bin/ansible --version | head -1"

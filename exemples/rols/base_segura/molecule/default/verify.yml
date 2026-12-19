@@ -1,0 +1,27 @@
+---
+- name: Comprova el resultat
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Llegeix la configuració real de SSH
+      ansible.builtin.command: /usr/sbin/sshd -T
+      register: sshd
+      changed_when: false
+
+    - name: Llegeix les regles del tallafocs
+      ansible.builtin.command: nft list ruleset
+      register: regles
+      changed_when: false
+
+    - name: Llegeix els permisos de sudo d'anna
+      ansible.builtin.command: sudo -l -U anna
+      register: permisos
+      changed_when: false
+
+    - name: Tot és com ha de ser
+      ansible.builtin.assert:
+        that:
+          - "'permitrootlogin no' in sshd.stdout_lines"
+          - "'allowusers anna' in sshd.stdout_lines"
+          - "'8443' in regles.stdout"
+          - "'NOPASSWD' in permisos.stdout"

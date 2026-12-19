@@ -1,9 +1,11 @@
 = ansible-playbook lloc.yml
 = [web01] rm -f /etc/sudoers.d/20-operador; userdel -r operador 2>/dev/null
-# Ansible no s'hi connecta si la clau del servidor no és la que coneix
-$ cp ~/.claus/known_hosts /tmp/kh && sed -i '/^web01 /s/AAAA[^ ]*/AAAAC3NzaC1lZDI1NTE5AAAAIEZhbHNhRmFsc2FGYWxzYUZhbHNhRmFsc2FGYWxzYTA/' ~/.claus/known_hosts; ansible web01 -m ping -e 'ansible_ssh_extra_args="-o ControlPath=none"'
-? UNREACHABLE
+= cp ~/.claus/known_hosts /tmp/kh; { grep -v '^web01 ' /tmp/kh; grep '^bd01 ' /tmp/kh | sed 's/^bd01/web01/'; } >~/.claus/known_hosts; pkill -f ansible/cp
+# Fem veure que un altre equip respon amb el nom de web01. Ansible hi enviaria els secrets?
+$ ansible web01 -m ping
 ? REMOTE HOST IDENTIFICATION HAS CHANGED
+? UNREACHABLE
+! ping: pong
 = cp /tmp/kh ~/.claus/known_hosts
 # Qui pot entrar per SSH? Ho diu sshd, no el fitxer
 $ [web01] sshd -T | grep -Ei '^(permitrootlogin|passwordauthentication|allowusers|maxauthtries)'

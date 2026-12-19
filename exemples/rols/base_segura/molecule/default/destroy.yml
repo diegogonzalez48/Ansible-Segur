@@ -1,0 +1,11 @@
+---
+- name: Esborra els contenidors de prova
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Esborra'ls
+      community.docker.docker_container:
+        name: "{{ item.name }}"
+        state: absent
+      loop: "{{ molecule_yml.platforms }}"
+      loop_control: {label: "{{ item.name }}"}
