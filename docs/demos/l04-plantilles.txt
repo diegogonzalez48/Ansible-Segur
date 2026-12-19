@@ -39,8 +39,8 @@ ok: [web01]
 ok: [web02]
 
 RUNNING HANDLER [Recarrega nginx] ****
-changed: [web01]
 changed: [web02]
+changed: [web01]
 
 PLAY RECAP ****
 web01                      : ok=7    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
@@ -70,7 +70,7 @@ ok: [web01]
 
 TASK [Configura el lloc] ****
 --- before: /etc/nginx/conf.d/intranet.conf
-+++ after: /home/alumne/.ansible/tmp/ansible-local-493o3ksnvwy/tmpdjinrcw8/intranet.conf.j2
++++ after: /home/alumne/.ansible/tmp/ansible-local-491ipphkkhx/tmpnydnkvnh/intranet.conf.j2
 @@ -1,6 +1,6 @@
  # Ansible managed
  server {

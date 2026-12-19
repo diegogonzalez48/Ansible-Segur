@@ -116,7 +116,7 @@ def main():
             fallades += reprodueix(f, "prova", events)
             if o.grava:
                 o.grava.mkdir(parents=True, exist_ok=True)
-                cap = {"version": 2, "width": 110, "height": 30, "title": f.stem}
+                cap = {"version": 2, "width": 122, "height": 30, "title": f.stem}
                 (o.grava / f"{f.stem}.cast").write_text(
                     "".join(json.dumps(e, ensure_ascii=False) + "\n" for e in [cap, *events]), encoding="utf-8")
                 pla = ANSI.sub("", "".join(e[2] for e in events)).replace("\r\n", "\n")

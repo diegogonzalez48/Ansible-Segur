@@ -4,12 +4,12 @@ ansible [core 2.22.1]
 
 # Els servidors responen?
 alumne@control:$ ansible all -m ping
-web01 | SUCCESS => 
+bd01 | SUCCESS => 
     ansible_facts:
         discovered_interpreter_python: /usr/bin/python3.14
     changed: false
     ping: pong
-bd01 | SUCCESS => 
+web01 | SUCCESS => 
     ansible_facts:
         discovered_interpreter_python: /usr/bin/python3.14
     changed: false
@@ -28,23 +28,23 @@ web02 | SUCCESS =>
 # Una sola ordre, quatre respostes. Dos sistemes diferents
 alumne@control:$ ansible all -m command -a "uptime -p"
 web01 | CHANGED | rc=0 >>
-up 21 minutes
+up 2 minutes
 bd01 | CHANGED | rc=0 >>
-up 21 minutes
+up 2 minutes
 web02 | CHANGED | rc=0 >>
-up 21 minutes
+up 2 minutes
 bd02 | CHANGED | rc=0 >>
-up 21 minutes
+up 2 minutes
 alumne@control:$ ansible all -m setup -a "filter=ansible_distribution*" | grep -E "SUCCESS|distribution(_version)?:"
-bd02 | SUCCESS => 
-        ansible_distribution: AlmaLinux
-        ansible_distribution_version: '10.3'
-bd01 | SUCCESS => 
-        ansible_distribution: Ubuntu
-        ansible_distribution_version: '26.04'
 web02 | SUCCESS => 
         ansible_distribution: AlmaLinux
         ansible_distribution_version: '10.3'
+bd02 | SUCCESS => 
+        ansible_distribution: AlmaLinux
+        ansible_distribution_version: '10.3'
 web01 | SUCCESS => 
+        ansible_distribution: Ubuntu
+        ansible_distribution_version: '26.04'
+bd01 | SUCCESS => 
         ansible_distribution: Ubuntu
         ansible_distribution_version: '26.04'

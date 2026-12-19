@@ -7,7 +7,7 @@ IT IS POSSIBLE THAT SOMEONE IS DOING SOMETHING NASTY!
 Someone could be eavesdropping on you right now (man-in-the-middle attack)!
 It is also possible that a host key has just been changed.
 The fingerprint for the ED25519 key sent by the remote host is
-SHA256:/ZU66v+Cs1p2k3nXDoTvqjK36N1zsyZHXda1tFRBedw.
+SHA256:S2PllR22TzVyk1HTY8GyMSHBYX5NLO1Q4See9h8xnAY.
 Please contact your system administrator.
 Add correct host key in /home/alumne/.claus/known_hosts to get rid of this message.
 Offending ED25519 key in /home/alumne/.claus/known_hosts:4
@@ -30,7 +30,7 @@ IT IS POSSIBLE THAT SOMEONE IS DOING SOMETHING NASTY!
 Someone could be eavesdropping on you right now (man-in-the-middle attack)!
 It is also possible that a host key has just been changed.
 The fingerprint for the ED25519 key sent by the remote host is
-SHA256:/ZU66v+Cs1p2k3nXDoTvqjK36N1zsyZHXda1tFRBedw.
+SHA256:S2PllR22TzVyk1HTY8GyMSHBYX5NLO1Q4See9h8xnAY.
 Please contact your system administrator.
 Add correct host key in /home/alumne/.claus/known_hosts to get rid of this message.
 Offending ED25519 key in /home/alumne/.claus/known_hosts:4
@@ -49,7 +49,7 @@ web01 | UNREACHABLE! =>
         Someone could be eavesdropping on you right now (man-in-the-middle attack)!
         It is also possible that a host key has just been changed.
         The fingerprint for the ED25519 key sent by the remote host is
-        SHA256:/ZU66v+Cs1p2k3nXDoTvqjK36N1zsyZHXda1tFRBedw.
+        SHA256:S2PllR22TzVyk1HTY8GyMSHBYX5NLO1Q4See9h8xnAY.
         Please contact your system administrator.
         Add correct host key in /home/alumne/.claus/known_hosts to get rid of this message.
         Offending ED25519 key in /home/alumne/.claus/known_hosts:4

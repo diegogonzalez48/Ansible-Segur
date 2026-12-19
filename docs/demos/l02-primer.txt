@@ -24,8 +24,8 @@ alumne@control:$ ansible-playbook playbooks/l02-primer.yml
 PLAY [Servidor web] ****
 
 TASK [Gathering Facts] ****
-ok: [web02]
 ok: [web01]
+ok: [web02]
 
 TASK [Instal·la nginx] ****
 changed: [web02]

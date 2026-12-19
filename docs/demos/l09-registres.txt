@@ -27,4 +27,4 @@ task path: /curs/playbooks/l09-registres.yml:17
 
 # I al servidor, qui ho pot llegir?
 root@bd01:$ ls -l /root/app-be.env
--rw------- 1 root root 32 Dec 19 21:25 /root/app-be.env
+-rw------- 1 root root 32 Dec 19 21:36 /root/app-be.env

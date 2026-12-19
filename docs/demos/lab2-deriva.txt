@@ -1,16 +1,16 @@
 # Tot és com diu lloc.yml?
 alumne@control:$ lab2-deriva/revisio.sh; echo "codi $?"
 4 servidors: 4 bé, 0 amb troballes (0), 0 no responen
-Informe complet: informes/2026-12-19_212531/informe.md
+Informe complet: informes/2026-12-19_213658/informe.md
 codi 0
 
 # Algú entra a mà i fa «un canviet» a cada servidor
 alumne@control:$ lab2-deriva/revisio.sh; echo "codi $?"
 4 servidors: 0 bé, 4 amb troballes (8), 0 no responen
-Informe complet: informes/2026-12-19_212550/informe.md
+Informe complet: informes/2026-12-19_213731/informe.md
 codi 1
 alumne@control:$ cat "$(ls -d informes/2* | tail -n 1)/informe.md"
-# Revisió del 2026-12-19_212550
+# Revisió del 2026-12-19_213731
 
 ## bd01: 1 troballes
 
@@ -47,4 +47,4 @@ web01                      : ok=3    changed=0    unreachable=0    failed=0    s
 web02                      : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
 alumne@control:$ lab2-deriva/revisio.sh
 4 servidors: 4 bé, 0 amb troballes (0), 0 no responen
-Informe complet: informes/2026-12-19_212632/informe.md
+Informe complet: informes/2026-12-19_213834/informe.md

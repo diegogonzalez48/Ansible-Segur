@@ -19,8 +19,8 @@ alumne@control:$ ansible-playbook playbooks/l03-variables.yml
 PLAY [Carpetes i eines segons el sistema] ****
 
 TASK [Gathering Facts] ****
-ok: [web01]
 ok: [bd01]
+ok: [web01]
 ok: [web02]
 ok: [bd02]
 

@@ -5,8 +5,8 @@ clau_bd: No-Es-De-Cap-Servidor-7
 # Xifrem-lo. La contrasenya de Vault és fora del projecte, a ~/.claus
 alumne@control:$ cd /tmp/v && ansible-vault encrypt secrets.yml; head -n 3 secrets.yml
 $ANSIBLE_VAULT;1.1;AES256
-37666661643534393536323133373133666433626133343061646236633930353830313630663666
-3665303732393035626361383062636563303831653137330a633530663330613931383937313231
+63343665383532303135333765613664636532383461376561346332633434306338313335613838
+6531383738393335633636353731316165356561663864380a363535373832636331666232386364
 
 # Ansible el desxifra en memòria quan el necessita
 alumne@control:$ cd /tmp/v && ansible localhost -m debug -a "msg='La clau té {{ clau_bd | length }} caràcters'" -e @secrets.yml

@@ -31,13 +31,13 @@ fatal: [web01]: FAILED! =>
     cmd:
     - nginx
     - -t
-    delta: '0:00:00.003763'
-    end: '2026-12-19 21:23:50.758471'
+    delta: '0:00:00.005747'
+    end: '2026-12-19 21:34:21.107114'
     msg: The command exited with a non-zero return code.
     rc: 1
-    start: '2026-12-19 21:23:50.754708'
+    start: '2026-12-19 21:34:21.101367'
     stderr: |-
-        2026/12/19 21:23:50 [emerg] 1819#1819: unknown directive "client_max_body_sice" in /etc/nginx/conf.d/limits.conf:1
+        2026/12/19 21:34:21 [emerg] 1938#1938: unknown directive "client_max_body_sice" in /etc/nginx/conf.d/limits.conf:1
         nginx: configuration file /etc/nginx/nginx.conf test failed
     stderr_lines: <omitted>
     stdout: ''
