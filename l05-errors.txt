@@ -1,0 +1,72 @@
+# Un canvi bo, d'un servidor en un
+alumne@control:$ ansible-playbook playbooks/l05-errors.yml | tail -n 5
+
+PLAY RECAP ****
+web01                      : ok=5    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+web02                      : ok=5    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+# Ara amb una directiva mal escrita
+alumne@control:$ ansible-playbook playbooks/l05-errors.yml -e 'directiva="client_max_body_sice 2m;"'
+
+PLAY [Canvi amb marxa enrere] ****
+
+TASK [Gathering Facts] ****
+ok: [web01]
+
+TASK [Escriu la directiva, amb còpia de l'anterior] ****
+changed: [web01]
+
+TASK [Comprova la configuració sencera] ****
+[ERROR]: Task failed: Module failed: The command exited with a non-zero return code.
+Origin: /curs/playbooks/l05-errors.yml:19:11
+
+17           register: canvi
+18
+19         - name: Comprova la configuració sencera
+             ^ column 11
+
+fatal: [web01]: FAILED! => 
+    changed: false
+    changed_when_result: false
+    cmd:
+    - nginx
+    - -t
+    delta: '0:00:00.004690'
+    end: '2026-12-19 21:45:57.780937'
+    msg: The command exited with a non-zero return code.
+    rc: 1
+    start: '2026-12-19 21:45:57.776247'
+    stderr: |-
+        2026/12/19 21:45:57 [emerg] 1852#1852: unknown directive "client_max_body_sice" in /etc/nginx/conf.d/limits.conf:1
+        nginx: configuration file /etc/nginx/nginx.conf test failed
+    stderr_lines: <omitted>
+    stdout: ''
+    stdout_lines: <omitted>
+
+TASK [Treu el canvi dolent] ****
+changed: [web01]
+
+TASK [Atura't aquí] ****
+[ERROR]: Task failed: Action failed: web01: configuració dolenta. S'ha desfet i no es toca cap altre servidor.
+Origin: /curs/playbooks/l05-errors.yml:34:11
+
+32             state: absent
+33
+34         - name: Atura't aquí
+             ^ column 11
+
+fatal: [web01]: FAILED! => 
+    changed: false
+    msg: 'web01: configuració dolenta. S''ha desfet i no es toca cap altre servidor.'
+
+TASK [El web encara respon?] ****
+ok: [web01]
+
+PLAY RECAP ****
+web01                      : ok=4    changed=2    unreachable=0    failed=1    skipped=0    rescued=1    ignored=0
+
+# El web no ha caigut en cap moment, i web02 ni s'ha tocat
+alumne@control:$ python3 -c "import urllib.request as u; print(u.urlopen('http://web01:8080').status)"
+200
+root@web02:$ ls /etc/nginx/conf.d/
+intranet.conf

@@ -1,0 +1,26 @@
+# La mateixa contrasenya, escrita amb dues tasques: una de descuidada i una de protegida
+alumne@control:$ ansible-playbook playbooks/l09-registres.yml
+
+PLAY [Què queda escrit] ****
+
+TASK [Sense protegir] ****
+--- before
++++ after: /root/app-malament.env
+@@ -0,0 +1 @@
++CLAU=demo-No-Es-De-Cap-Servidor
+
+changed: [bd01]
+
+TASK [Protegida] ****
+changed: [bd01]
+
+PLAY RECAP ****
+bd01                       : ok=2    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+# I si demanem tots els detalls amb -vvv? La protegida continua amagada
+alumne@control:$ ansible-playbook playbooks/l09-registres.yml -vvv | grep -o "censored.*"
+censored: 'the output has been hidden due to the fact that ''no_log: true'' was specified
+
+# I al servidor, qui ho pot llegir?
+root@bd01:$ ls -l /root/app-be.env
+-rw------- 1 root root 32 Dec 19 21:47 /root/app-be.env

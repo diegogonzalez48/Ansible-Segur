@@ -1,0 +1,67 @@
+# Un rol és una carpeta amb un ordre conegut
+alumne@control:$ find rols/base_segura -type f | sort
+rols/base_segura/defaults/main.yml
+rols/base_segura/handlers/main.yml
+rols/base_segura/meta/main.yml
+rols/base_segura/molecule/default/converge.yml
+rols/base_segura/molecule/default/create.yml
+rols/base_segura/molecule/default/destroy.yml
+rols/base_segura/molecule/default/molecule.yml
+rols/base_segura/molecule/default/verify.yml
+rols/base_segura/tasks/actualitzacions-Debian.yml
+rols/base_segura/tasks/actualitzacions-RedHat.yml
+rols/base_segura/tasks/comptes.yml
+rols/base_segura/tasks/fitxers.yml
+rols/base_segura/tasks/main.yml
+rols/base_segura/tasks/nucli.yml
+rols/base_segura/tasks/ssh.yml
+rols/base_segura/tasks/tallafocs-Debian.yml
+rols/base_segura/tasks/tallafocs-RedHat.yml
+rols/base_segura/templates/nftables.conf.j2
+rols/base_segura/templates/sshd.conf.j2
+rols/base_segura/templates/sudoers.j2
+rols/base_segura/vars/main.yml
+
+# Tot el lloc, en deu línies
+alumne@control:$ cat lloc.yml
+---
+# Com han d'estar TOTS els servidors d'empresa.lab.
+- name: Base segura
+  hosts: all
+  become: true
+  roles:
+    - base_segura
+
+- name: Intranet
+  ansible.builtin.import_playbook: playbooks/l04-plantilles.yml
+
+# Què faria a web01? La llista de tasques
+alumne@control:$ ansible-playbook lloc.yml -l web01 --list-tasks --tags ssh
+
+playbook: lloc.yml
+
+  play #1 (all): Base segura	TAGS: []
+    tasks:
+      base_segura : Avís abans d'entrar	TAGS: [ssh]
+      base_segura : Configura SSH	TAGS: [ssh]
+      base_segura : Comprova la configuració sencera	TAGS: [ssh]
+
+  play #2 (web): Intranet	TAGS: []
+    tasks:
+
+# Els quatre servidors, amb el mateix rol
+alumne@control:$ ansible-playbook lloc.yml | tail -n 6
+[WARNING]: Module remote_tmp /root/.ansible/tmp did not exist and was created with a mode of 0700, this may cause issues when running as another user. To avoid this, create the remote_tmp dir with the correct permissions manually
+PLAY RECAP ****
+bd01                       : ok=16   changed=8    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0
+bd02                       : ok=17   changed=10   unreachable=0    failed=0    skipped=5    rescued=0    ignored=0
+web01                      : ok=22   changed=8    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0
+web02                      : ok=23   changed=10   unreachable=0    failed=0    skipped=5    rescued=0    ignored=0
+
+# La prova de foc: la segona vegada no ha de canviar res
+alumne@control:$ ansible-playbook lloc.yml | tail -n 6
+PLAY RECAP ****
+bd01                       : ok=14   changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0
+bd02                       : ok=16   changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0
+web01                      : ok=20   changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0
+web02                      : ok=22   changed=0    unreachable=0    failed=0    skipped=5    rescued=0    ignored=0
