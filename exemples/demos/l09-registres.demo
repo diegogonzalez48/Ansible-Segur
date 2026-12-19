@@ -3,9 +3,10 @@
 $ ansible-playbook playbooks/l09-registres.yml
 ? +CLAU=demo-No-Es-De-Cap-Servidor
 ? changed=2
-# Però compte amb -vvv: la protegida amaga el contingut
-$ ansible-playbook playbooks/l09-registres.yml -vvv | grep -A3 'TASK \[Protegida\]' -m1; ansible-playbook playbooks/l09-registres.yml -vvv | grep -c censored
-? Protegida
+# I si demanem tots els detalls amb -vvv? La protegida continua amagada
+$ ansible-playbook playbooks/l09-registres.yml -vvv | grep -o "censored.*"
+? no_log: true
+! No-Es-De-Cap
 # I al servidor, qui ho pot llegir?
 $ [bd01] ls -l /root/app-be.env
 ? -rw-------

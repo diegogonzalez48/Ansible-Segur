@@ -2,7 +2,7 @@
 = [web01] rm -f /etc/sudoers.d/20-operador; userdel -r operador 2>/dev/null
 = cp ~/.claus/known_hosts /tmp/kh; { grep -v '^web01 ' /tmp/kh; grep '^bd01 ' /tmp/kh | sed 's/^bd01/web01/'; } >~/.claus/known_hosts; pkill -f ansible/cp
 # Fem veure que un altre equip respon amb el nom de web01. Ansible hi enviaria els secrets?
-$ ansible web01 -m ping
+$ ansible web01 -m ping 2>/dev/null | head -n 8
 ? REMOTE HOST IDENTIFICATION HAS CHANGED
 ? UNREACHABLE
 ! ping: pong

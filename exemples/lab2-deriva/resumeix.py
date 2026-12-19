@@ -34,7 +34,7 @@ def main():
                         servidors[servidor].append(f"{titol if nom == 'auditoria' else 'Error'}: {r.get('msg', tasca['task']['name'])}")
     linies = [f"# Revisió del {carpeta.name}", ""]
     for servidor, troballes in sorted(servidors.items()):
-        estat = "NO RESPON" if servidor in no_respon else f"{len(troballes)} troballes" if troballes else "bé"
+        estat = "NO RESPON" if servidor in no_respon else f"{len(troballes)} troball{'a' if len(troballes) == 1 else 'es'}" if troballes else "bé"
         linies += [f"## {servidor}: {estat}", "", *[f"- {t}" for t in troballes], ""]
     (carpeta / "informe.md").write_text("\n".join(linies), encoding="utf-8")
     amb = sum(1 for s, t in servidors.items() if t and s not in no_respon)

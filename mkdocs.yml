@@ -1,0 +1,98 @@
+site_name: Ansible segur
+site_description: Aprèn Ansible pas a pas, amb demos i seguretat des del primer playbook (ansible-core 2.22, Ubuntu 26.04, AlmaLinux 10 i Windows Server 2025)
+site_author: Diego González
+site_url: https://diegogonzalez48.github.io/Ansible-Segur/
+repo_url: https://github.com/diegogonzalez48/Ansible-Segur
+repo_name: Ansible-Segur
+edit_uri: edit/main/docs/
+docs_dir: docs
+theme:
+  name: material
+  language: ca
+  # Fonts del sistema: el navegador no contacta amb Google Fonts.
+  font: false
+  features:
+    - navigation.instant
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+  palette:
+    - scheme: default
+      primary: red
+      accent: red
+      toggle:
+        icon: material/weather-night
+        name: Mode fosc
+    - scheme: slate
+      primary: red
+      accent: red
+      toggle:
+        icon: material/weather-sunny
+        name: Mode clar
+nav:
+  - Inici: index.md
+  - "1 · Començar":
+      - "L0 · Què és i el laboratori": l00-que-es.md
+      - "L1 · Inventari i ordres": l01-inventari.md
+      - "L2 · El primer playbook": l02-primer.md
+  - "2 · Escriure'n de bons":
+      - "L3 · Variables i bucles": l03-variables.md
+      - "L4 · Plantilles i handlers": l04-plantilles.md
+      - "L5 · Quan falla": l05-errors.md
+      - "L6 · Rols i col·leccions": l06-rols.md
+  - "3 · Ciberseguretat":
+      - "L7 · Secrets amb Vault": l07-vault.md
+      - "L8 · Claus i privilegis": l08-acces.md
+      - "L9 · Què queda escrit": l09-registres.md
+      - "L10 · Col·leccions de confiança": l10-cadena.md
+  - "4 · Laboratoris":
+      - "Lab 1 · Base segura": labs/lab1-base.md
+      - "Lab 2 · Algú ha tocat alguna cosa": labs/lab2-deriva.md
+      - "Lab 3 · Un compte compromès": labs/lab3-incident.md
+      - "Lab 4 · Porpra": labs/lab4-porpra.md
+  - "5 · Ampliació":
+      - "A1 · Windows Server 2025": ampliacio/a1-windows.md
+      - "A2 · Provar els rols": ampliacio/a2-proves.md
+      - "A3 · Des de Git": ampliacio/a3-git.md
+  - Annexos:
+      - "A · Full de referència": annexos/xuleta.md
+      - "B · Resolució de problemes": annexos/problemes.md
+      - "C · Avisar per Telegram": annexos/telegram.md
+      - "D · Les demos a classe": annexos/demos.md
+      - "E · Ús als mòduls": annexos/moduls.md
+  - Bibliografia oficial: bibliografia.md
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - footnotes
+  - def_list
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  # Inclou els fitxers de exemples/ i de docs/demos/ dins les pàgines: el que es llegeix és el que s'ha executat.
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+# Reproductor de demos allotjat al mateix web: cap petició a tercers.
+extra_css:
+  - assets/asciinema/asciinema-player.css
+  - assets/demos.css
+extra_javascript:
+  - assets/asciinema/asciinema-player.min.js
+  - assets/demos.js
