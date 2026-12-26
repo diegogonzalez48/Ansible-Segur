@@ -45,7 +45,7 @@ Es genera amb [Zensical](https://zensical.org/) i es publica a GitHub Pages amb 
 | ansible-core | 2.22.1, a `exemples/control/requirements.txt` | Maig de 2028 |
 | Col·leccions | A `exemples/control/requirements.yml` | — (actualització manual) |
 | asciinema-player | 3.19.0, a `docs/assets/asciinema/` | — (actualització manual) |
-| Zensical | 0.1.5 (beta, MIT) | — |
+| Zensical | 0.1.8 (beta, MIT) | — |
 
 - `exemples.yml`: totes les proves, a cada canvi i l'1 de cada mes. `auditoria.yml`: `pip-audit`, ShellCheck i enllaços. Dependabot, cada dilluns.
 
