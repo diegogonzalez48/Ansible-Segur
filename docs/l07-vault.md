@@ -25,6 +25,8 @@
 
 ## Un patró que funciona
 
+[![El fitxer xifrat va al repositori i la contrasenya de Vault, a fora](assets/images/vault.svg){ width="800" loading=lazy }](assets/images/vault.svg)
+
 Separa els **noms** dels **valors**:
 
 ```yaml title="group_vars/bd/vars.yml (en clar)"

@@ -27,6 +27,8 @@ Bash continua sent millor per a una feina petita en un sol equip. Tens el [curs 
 
 ## Les peces
 
+[![El node de control entra per SSH a cada servidor i torna ok o changed](assets/images/ansible-peces.svg){ width="800" loading=lazy }](assets/images/ansible-peces.svg)
+
 | Paraula | Què és |
 | --- | --- |
 | **Node de control** | L'equip des d'on s'executa Ansible. Té les claus de tots els altres |
