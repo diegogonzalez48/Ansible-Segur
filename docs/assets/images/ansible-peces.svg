@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d" font-family="'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Tu dius com ha d&#x27;estar, ell mira què falta</title>
+<desc id="d">El node de control té l&#x27;inventari, el playbook i la clau SSH. Entra a cada servidor per SSH, hi executa els mòduls amb Python i torna ok o changed. No hi ha cap agent.</desc>
+<defs><marker id="f17313a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#17313a"/></marker></defs>
+<rect x="1" y="1" width="798" height="418" rx="14" fill="#ffffff" stroke="#c3d0d4"/>
+<text x="28" y="40" font-size="21" font-weight="700" fill="#00695c">Tu dius com ha d&#x27;estar, ell mira què falta</text>
+<rect x="28" y="62" width="300" height="226" rx="12" fill="#e0f2f0" stroke="#00695c" stroke-width="1.6"/>
+<text x="42" y="85" font-size="15" fill="#00695c" text-anchor="start" font-weight="700">Node de control</text>
+<rect x="48" y="104" width="260" height="48" rx="8" fill="#ffffff" stroke="#0b57a4" stroke-width="1.7"/>
+<text x="62" y="134" font-size="15" fill="#0b57a4" text-anchor="start" font-weight="700">inventari</text>
+<text x="294" y="134" font-size="13" fill="#48606a" text-anchor="end" font-weight="400">quins servidors</text>
+<rect x="48" y="162" width="260" height="48" rx="8" fill="#ffffff" stroke="#6a3d9a" stroke-width="1.7"/>
+<text x="62" y="192" font-size="15" fill="#6a3d9a" text-anchor="start" font-weight="700">playbook</text>
+<text x="294" y="192" font-size="13" fill="#48606a" text-anchor="end" font-weight="400">com han d&#x27;estar</text>
+<rect x="48" y="220" width="260" height="48" rx="8" fill="#ffffff" stroke="#a34700" stroke-width="1.7"/>
+<text x="62" y="250" font-size="15" fill="#a34700" text-anchor="start" font-weight="700">clau SSH i Vault</text>
+<text x="294" y="250" font-size="13" fill="#48606a" text-anchor="end" font-weight="400">per entrar-hi</text>
+<polyline points="332,146.6 536,104" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<rect x="548" y="82" width="44" height="13" rx="2.5" fill="#17313a"/><circle cx="584" cy="88.5" r="2.4" fill="#fff"/><rect x="554" y="87.2" width="16" height="2.6" fill="#fff"/>
+<rect x="548" y="97" width="44" height="13" rx="2.5" fill="#17313a"/><circle cx="584" cy="103.5" r="2.4" fill="#fff"/><rect x="554" y="102.2" width="16" height="2.6" fill="#fff"/>
+<rect x="548" y="112" width="44" height="13" rx="2.5" fill="#17313a"/><circle cx="584" cy="118.5" r="2.4" fill="#fff"/><rect x="554" y="117.2" width="16" height="2.6" fill="#fff"/>
+<text x="606" y="109" font-size="15" fill="#17313a" text-anchor="start" font-weight="700">ubu01</text>
+<rect x="672.0" y="92.1" width="92" height="23.8" rx="6" fill="#e0f2f0" stroke="#00695c" stroke-width="1.2"/>
+<text x="718" y="108.9" font-size="14" fill="#00695c" text-anchor="middle" font-weight="600" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">ok</text>
+<polyline points="332,175.0 536,175" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<rect x="548" y="153" width="44" height="13" rx="2.5" fill="#17313a"/><circle cx="584" cy="159.5" r="2.4" fill="#fff"/><rect x="554" y="158.2" width="16" height="2.6" fill="#fff"/>
+<rect x="548" y="168" width="44" height="13" rx="2.5" fill="#17313a"/><circle cx="584" cy="174.5" r="2.4" fill="#fff"/><rect x="554" y="173.2" width="16" height="2.6" fill="#fff"/>
+<rect x="548" y="183" width="44" height="13" rx="2.5" fill="#17313a"/><circle cx="584" cy="189.5" r="2.4" fill="#fff"/><rect x="554" y="188.2" width="16" height="2.6" fill="#fff"/>
+<text x="606" y="180" font-size="15" fill="#17313a" text-anchor="start" font-weight="700">alma01</text>
+<rect x="672.0" y="163.1" width="92" height="23.8" rx="6" fill="#fdeedd" stroke="#a34700" stroke-width="1.2"/>
+<text x="718" y="179.9" font-size="14" fill="#a34700" text-anchor="middle" font-weight="600" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">changed</text>
+<polyline points="332,203.4 536,246" fill="none" stroke="#17313a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#f17313a)"/>
+<rect x="548" y="224" width="44" height="13" rx="2.5" fill="#17313a"/><circle cx="584" cy="230.5" r="2.4" fill="#fff"/><rect x="554" y="229.2" width="16" height="2.6" fill="#fff"/>
+<rect x="548" y="239" width="44" height="13" rx="2.5" fill="#17313a"/><circle cx="584" cy="245.5" r="2.4" fill="#fff"/><rect x="554" y="244.2" width="16" height="2.6" fill="#fff"/>
+<rect x="548" y="254" width="44" height="13" rx="2.5" fill="#17313a"/><circle cx="584" cy="260.5" r="2.4" fill="#fff"/><rect x="554" y="259.2" width="16" height="2.6" fill="#fff"/>
+<text x="606" y="251" font-size="15" fill="#17313a" text-anchor="start" font-weight="700">web01</text>
+<rect x="672.0" y="234.1" width="92" height="23.8" rx="6" fill="#e0f2f0" stroke="#00695c" stroke-width="1.2"/>
+<text x="718" y="250.9" font-size="14" fill="#00695c" text-anchor="middle" font-weight="600" font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace">ok</text>
+<rect x="410.0" y="163.1" width="40" height="23.8" rx="6" fill="#ffffff" stroke="#17313a" stroke-width="1.2"/>
+<text x="430" y="179.9" font-size="14" fill="#17313a" text-anchor="middle" font-weight="600">SSH</text>
+<rect x="28" y="304" width="744" height="84" rx="8" fill="#f1f5f6" stroke="#c3d0d4" stroke-width="1.5"/>
+<text x="44" y="328" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Cap agent: n&#x27;hi ha prou amb SSH i Python. La segona vegada, tot ha de sortir «ok»: és la idempotència.</text>
+<text x="44" y="350" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">El node de control té les claus de tot: és l&#x27;equip que més s&#x27;ha de protegir.</text>
+<text x="44" y="372" font-size="14" fill="#17313a" text-anchor="start" font-weight="400">Si la segona passada torna a dir «changed», hi ha una tasca mal escrita.</text>
+</svg>
